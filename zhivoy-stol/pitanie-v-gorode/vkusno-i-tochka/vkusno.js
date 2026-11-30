@@ -20,24 +20,38 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // 1. ОТРИСОВКА МЕНЮ
     // ==========================================
+    // Отрисовка меню
     vkusnoMenu.forEach(dish => {
         const btn = document.createElement('button');
         btn.className = 'menu-btn';
 
-        // Капля чистоты
+        const groups = dish.groups || [];
+        const groupEmojis = groups.map(g => FOOD_GROUPS[g] || '🍽️').join('');
+
         let dropHtml = '';
         if (window.App && App.MENU_DETAILS && App.MENU_DETAILS[dish.id]) {
             const detail = App.MENU_DETAILS[dish.id];
             dropHtml = `<span class="clean-label-drop drop-${detail.clean_label}" title="Чистота состава"></span>`;
         }
 
-        // Берем группы (если их нет, ставим пустой массив)
-        const groups = dish.groups || [];
-        // Превращаем группы в эмодзи (например, 🥦🍗🌾)
-        const groupEmojis = groups.map(g => FOOD_GROUPS[g] || '🍽️').join('');
+        // Добавляем иконку информации, при клике на которую откроется модалка
+        btn.innerHTML = `
+            <span>${groupEmojis} ${dish.name}</span> 
+            <div style="display:flex; align-items:center; gap:5px;">
+                ${dropHtml}
+                <span class="info-btn" data-id="${dish.id}" title="Подробнее о составе">ℹ️</span>
+            </div>
+        `;
 
-        // Собираем кнопку: Эмодзи + Название + Капля чистоты
-        btn.innerHTML = `<span>${groupEmojis} ${dish.name}</span> ${dropHtml}`;
+        // Чтобы клик по кнопке инфо не выбирал блюдо, а открывал окно
+        const infoBtn = btn.querySelector('.info-btn');
+        if (infoBtn) {
+            infoBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); // Останавливаем клик, чтобы блюдо не добавилось на поднос
+                openDishModal(dish.id, dish.name);
+            });
+        }
+
         btn.addEventListener('click', () => toggleDish(dish, btn));
 
         const catContainer = document.getElementById(`cat-${dish.category}`);
@@ -312,5 +326,80 @@ document.addEventListener('DOMContentLoaded', () => {
                 advice.innerHTML = `<b>💡 Совет:</b> Вы отлично балансируете фастфуд!`;
             }
         }
+    }
+    // ==========================================
+    // 5. МОДАЛЬНОЕ ОКНО ДЕТАЛЕЙ
+    // ==========================================
+    function openDishModal(dishId, dishName) {
+        const details = window.App && App.MENU_DETAILS ? App.MENU_DETAILS[dishId] : null;
+        const modal = document.getElementById('dish-modal');
+
+        if (!modal) return;
+
+        // Заполняем данные
+        document.getElementById('modal-dish-name').textContent = dishName;
+
+        const meta = document.getElementById('modal-dish-meta');
+        const cleanSection = document.getElementById('modal-clean-label-section');
+        const compSection = document.getElementById('modal-composition-section');
+        const allergSection = document.getElementById('modal-allergens-section');
+        const additSection = document.getElementById('modal-additives-section');
+
+        if (details) {
+            // 1. Вес и Чистота
+            let cleanLabelText = 'Натуральный состав';
+            let cleanColor = 'drop-green';
+            if (details.clean_label === 'yellow') { cleanLabelText = 'Стандартные добавки'; cleanColor = 'drop-yellow'; }
+            if (details.clean_label === 'grey') { cleanLabelText = 'Есть синтетические компоненты'; cleanColor = 'drop-grey'; }
+
+            meta.innerHTML = `<b>Вес:</b> ${details.weight || '—'} г`;
+            document.getElementById('modal-clean-label').innerHTML = `
+                <div class="clean-label-badge">
+                    <span class="clean-label-drop ${cleanColor}"></span>
+                    ${cleanLabelText}
+                </div>
+            `;
+
+            // 2. Ингредиенты
+            compSection.style.display = 'block';
+            document.getElementById('modal-dish-composition').textContent = details.composition || 'Состав не указан.';
+
+            // 3. Аллергены
+            if (details.allergens && details.allergens.length > 0) {
+                allergSection.style.display = 'block';
+                document.getElementById('modal-dish-allergens').innerHTML = details.allergens.map(a => `<span class="tag-allergen">${a}</span>`).join('');
+            } else {
+                allergSection.style.display = 'none';
+            }
+
+            // 4. Добавки (Е-шки)
+            if (details.additives && details.additives.length > 0) {
+                additSection.style.display = 'block';
+                document.getElementById('modal-dish-additives').innerHTML = details.additives.map(a => `<span class="tag-additive">${a}</span>`).join('');
+            } else {
+                additSection.style.display = 'none';
+            }
+
+        } else {
+            // Если данных нет
+            meta.innerHTML = '';
+            cleanSection.style.display = 'none';
+            compSection.style.display = 'block';
+            document.getElementById('modal-dish-composition').textContent = 'Подробная информация о составе для этого блюда пока не добавлена.';
+            allergSection.style.display = 'none';
+            additSection.style.display = 'none';
+        }
+
+        // Показываем окно
+        modal.style.display = 'flex';
+
+        // Обработчик закрытия
+        const closeBtn = document.getElementById('close-dish-modal');
+        closeBtn.onclick = () => modal.style.display = 'none';
+
+        // Закрытие по клику на фон
+        modal.onclick = (e) => {
+            if (e.target === modal) modal.style.display = 'none';
+        };
     }
 });

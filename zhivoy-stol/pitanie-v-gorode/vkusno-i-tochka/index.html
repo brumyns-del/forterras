@@ -13,9 +13,7 @@
         <header>
             <div class="logo">🍔 Вкусно — и точка</div>
             <div class="subtitle">Не отказывайтесь от любимого</div>
-            <p class="desc">Просто добавьте правильный цвет, чтобы сбалансировать поднос. Здесь вкусно и сытно, но
-                постарайтесь
-                сбалансировать рацион дома.</p>
+            <p class="desc">  Здесь вкусно и сытно, но постарайтесь сбалансировать рацион дома. Просто добавьте правильный цвет.</p>
         </header>
 
         <nav class="top-nav">
@@ -138,7 +136,7 @@
                     <div class="bridge-arrow">→</div>
 
                     <div class="bridge-right">
-                        <h4>Добавьте дома (Тарелка)</h4>
+                        <h4>Добавить дома (Тарелка)</h4>
                         <div id="bridge-advice-list"></div>
                         <a href="../../../raznotsvetnaya-tarelka/index.html" class="btn-buy"
                             style="display: block; text-align: center; margin-top: 15px; text-decoration: none; padding: 10px; font-size: 0.9rem;">Сбалансировать
@@ -179,6 +177,34 @@
         <script src="../../../raznotsvetnaya-tarelka/data/products-db.js"></script>
         <script src="../../../raznotsvetnaya-tarelka/data/menu-details.js"></script>
         <script src="vkusno.js"></script>
+            <!-- МОДАЛЬНОЕ ОКНО: ДЕТАЛИ БЛЮДА -->
+            <div class="modal-overlay" id="dish-modal" style="display: none;">
+                <div class="modal-card">
+                    <button class="modal-close" id="close-dish-modal">×</button>
+                    <h2 id="modal-dish-name">Название блюда</h2>
+                    <div class="modal-dish-meta" id="modal-dish-meta"></div>
+            
+                    <div class="modal-section" id="modal-clean-label-section">
+                        <h3>Состав и чистота</h3>
+                        <div id="modal-clean-label"></div>
+                    </div>
+            
+                    <div class="modal-section" id="modal-composition-section">
+                        <h3>Ингредиенты</h3>
+                        <p id="modal-dish-composition"></p>
+                    </div>
+            
+                    <div class="modal-section" id="modal-allergens-section">
+                        <h3>Аллергены</h3>
+                        <div id="modal-dish-allergens" class="tags-container"></div>
+                    </div>
+            
+                    <div class="modal-section" id="modal-additives-section">
+                        <h3>Пищевые добавки (Е-шки)</h3>
+                        <div id="modal-dish-additives" class="tags-container"></div>
+                    </div>
+                </div>
+            </div>
 </body>
 
 </html>

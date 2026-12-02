@@ -21,29 +21,38 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. ОТРИСОВКА МЕНЮ
     // ==========================================
     // Отрисовка меню
+    // Отрисовка меню
     vkusnoMenu.forEach(dish => {
         const btn = document.createElement('button');
         btn.className = 'menu-btn';
 
+        // Эмодзи групп
         const groups = dish.groups || [];
         const groupEmojis = groups.map(g => FOOD_GROUPS[g] || '🍽️').join('');
 
+        // Проверяем, есть ли данные для этого блюда
+        const hasDetails = window.App && App.MENU_DETAILS && App.MENU_DETAILS[dish.id];
+
         let dropHtml = '';
-        if (window.App && App.MENU_DETAILS && App.MENU_DETAILS[dish.id]) {
+        let infoBtnHtml = '';
+
+        // Если данные есть, добавляем каплю и кнопку "i"
+        if (hasDetails) {
             const detail = App.MENU_DETAILS[dish.id];
             dropHtml = `<span class="clean-label-drop drop-${detail.clean_label}" title="Чистота состава"></span>`;
+            infoBtnHtml = `<span class="info-btn" data-id="${dish.id}" title="Подробнее о составе">i</span>`;
         }
 
-        // Добавляем иконку информации, при клике на которую откроется модалка
+        // Собираем кнопку (вставляем эмодзи, название, каплю и кнопку "i")
         btn.innerHTML = `
             <span>${groupEmojis} ${dish.name}</span> 
             <div style="display:flex; align-items:center; gap:5px;">
                 ${dropHtml}
-                <span class="info-btn" data-id="${dish.id}" title="Подробнее о составе">ℹ️</span>
+                ${infoBtnHtml}
             </div>
         `;
 
-        // Чтобы клик по кнопке инфо не выбирал блюдо, а открывал окно
+        // Навешиваем клик на кнопку информации
         const infoBtn = btn.querySelector('.info-btn');
         if (infoBtn) {
             infoBtn.addEventListener('click', (e) => {
@@ -52,6 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        // Клик по самой карточке (добавляет блюдо на поднос)
         btn.addEventListener('click', () => toggleDish(dish, btn));
 
         const catContainer = document.getElementById(`cat-${dish.category}`);

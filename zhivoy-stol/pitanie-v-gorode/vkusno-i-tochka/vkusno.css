@@ -983,3 +983,98 @@ header {
 .info-btn:hover {
     color: #4a7c59;
 }
+/* Стили для групп и подгрупп */
+.menu-scroll-area {
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+.menu-group {
+    margin-bottom: 15px;
+    background: #fff;
+    border: 1px solid #e2e8e2;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.menu-group-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #2b5e3b;
+    padding: 12px 15px;
+    cursor: pointer;
+    background: #f4f9f0;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.menu-group-title::-webkit-details-marker {
+    display: none;
+}
+
+.menu-group-title::after {
+    content: '▶';
+    font-size: 0.8rem;
+    color: #4a7c59;
+    transition: transform 0.2s;
+}
+
+details[open] .menu-group-title::after {
+    transform: rotate(90deg);
+}
+
+.menu-subgroup {
+    padding: 10px 15px;
+    border-top: 1px solid #e2e8e2;
+}
+
+.menu-subgroup h4 {
+    margin: 5px 0 10px;
+    font-size: 0.9rem;
+    color: #666;
+    font-weight: 600;
+}
+/* Стили для кнопки информации ℹ️ */
+.info-btn {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 5px !important;
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: #4a7c59;
+    /* Зеленый цвет */
+    transition: transform 0.2s;
+}
+
+.info-btn:hover {
+    transform: scale(1.2);
+    /* Чуть увеличивается при наведении */
+}
+/* Красивая кнопка информации (вместо синего квадрата) */
+.info-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    background: #e2e8e2 !important;
+    /* Светло-серый фон */
+    color: #333 !important;
+    /* Темный текст */
+    border: none !important;
+    border-radius: 50% !important;
+    /* Делаем круглой */
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.info-btn:hover {
+    background: #4a7c59 !important;
+    /* Зеленый при наведении */
+    color: #fff !important;
+}

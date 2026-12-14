@@ -569,70 +569,7 @@ header {
         margin-top: 20px;
     }
 }
-/* ============================================================================
-   БЛОК МОСТА (ПЕРЕХОД К ДОМАШНЕЙ ТАРЕЛКЕ)
-   ========================================================================== */
-.bridge-section {
-    margin-top: 30px;
-    border-radius: 16px;
-    padding: 25px;
-    /* Плавный градиент: слева оранжево-желтый, справа желто-зеленый */
-    background: linear-gradient(to right, #FFE8B3, #E4F2C0);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-    color: #333;
-}
 
-.bridge-intro {
-    font-size: 0.95rem;
-    font-weight: 600;
-    text-align: center;
-    margin-bottom: 20px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-}
-
-.bridge-grid {
-    display: grid;
-    grid-template-columns: 1fr 40px 1fr;
-    gap: 15px;
-    align-items: center;
-}
-
-.bridge-left h4,
-.bridge-right h4 {
-    font-size: 1rem;
-    color: #555;
-    margin-bottom: 10px;
-    text-align: center;
-}
-
-.bridge-left ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    font-size: 0.85rem;
-    color: #666;
-}
-
-.bridge-left li {
-    margin-bottom: 5px;
-    padding-left: 15px;
-    position: relative;
-}
-
-.bridge-left li::before {
-    content: "•";
-    position: absolute;
-    left: 0;
-    color: #888;
-}
-
-.bridge-arrow {
-    font-size: 2rem;
-    color: #8a7a6b;
-    text-align: center;
-    font-weight: bold;
-}
 
 /* Рекомендации справа */
 .advice-row {
@@ -1077,4 +1014,217 @@ details[open] .menu-group-title::after {
     background: #4a7c59 !important;
     /* Зеленый при наведении */
     color: #fff !important;
+}
+/* ============================================================================
+   ПАНЕЛЬ БЫСТРОГО ВВОДА
+   ========================================================================== */
+.quick-input-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8e2;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+}
+
+.search-box input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1.5px solid #d0e0d0;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    margin-bottom: 10px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.search-box input:focus {
+    border-color: #4a7c59;
+    box-shadow: 0 0 0 3px rgba(74, 124, 89, 0.1);
+}
+
+.quick-btn {
+    width: 100%;
+    padding: 10px;
+    background: #eef3ef;
+    border: 1.5px dashed #4a7c59;
+    border-radius: 8px;
+    color: #2b5e3b;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    margin-bottom: 5px;
+    font-family: inherit;
+    transition: 0.2s;
+}
+
+.quick-btn:hover {
+    background: #4a7c59;
+    color: #fff;
+    border-style: solid;
+}
+
+.history-warning {
+    font-size: 0.75rem;
+    color: #888;
+    margin: 0 0 15px 0;
+    line-height: 1.3;
+}
+
+.presets-title {
+    font-size: 0.8rem;
+    color: #888;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.presets-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.preset-btn {
+    background: #f4f9f0;
+    border: 1px solid #d0e0d0;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: #2b5e3b;
+    font-family: inherit;
+    transition: 0.2s;
+}
+
+.preset-btn:hover {
+    border-color: #4a7c59;
+    background: #e2e8e2;
+}
+/* ============================================================================
+   МОДАЛЬНОЕ ОКНО "ЧТО ВЫБРАЛИ СЕГОДНЯ"
+   ========================================================================== */
+.selection-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px 0;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.selection-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 0.95rem;
+}
+
+.remove-item-btn {
+    background: #ffebee;
+    color: #c62828;
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+}
+
+.remove-item-btn:hover {
+    background: #c62828;
+    color: #fff;
+}
+
+.bridge-advice-block {
+    background: #f0f4f0;
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 10px;
+}
+
+.bridge-advice-block h4 {
+    margin: 0 0 10px 0;
+    font-size: 0.95rem;
+    color: #4a7c59;
+}
+
+.advice-row {
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+}
+
+.advice-condition {
+    color: #666;
+    display: block;
+}
+
+.advice-action {
+    font-weight: 600;
+    color: #333;
+}
+/* Кнопка сохранения профиля */
+.btn-save-profile {
+    width: 100%;
+    padding: 12px;
+    background: #fff;
+    border: 1.5px solid #4a7c59;
+    color: #4a7c59;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 15px;
+    transition: 0.2s;
+    font-family: inherit;
+}
+
+.btn-save-profile:hover {
+    background: #4a7c59;
+    color: #fff;
+}
+
+/* Всплывающее уведомление */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1e2a2e;
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 2000;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+/* Юридический дисклеймер внизу страницы */
+.brand-disclaimer {
+    text-align: center;
+    margin: 10px auto 20px;
+    font-size: 0.7rem;
+    color: #888;
+    max-width: 700px;
+    line-height: 1.4;
+    padding: 0 20px;
+}
+
+/* Кнопка частого заказа */
+.frequent-preset {
+    border-color: #f4a261;
+    background: #fff7e6;
 }

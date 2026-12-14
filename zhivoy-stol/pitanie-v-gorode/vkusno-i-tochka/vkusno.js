@@ -17,14 +17,154 @@ document.addEventListener('DOMContentLoaded', () => {
     const vkusnoMenu = App.DB.Places.vkusno.menu;
     let selectedDishes = [];
 
+    // Округление до 1 знака после запятой (для БЖУ)
+    const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10;
+
+    // ==========================================
+    // ЧАСТЫЕ ЗАКАЗЫ (localStorage)
+    // ==========================================
+    const FREQ_KEY = 'vkusno_frequent_orders';
+
+    function getFrequentOrders() {
+        try {
+            return JSON.parse(localStorage.getItem(FREQ_KEY) || '{}');
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveFrequentOrders(data) {
+        localStorage.setItem(FREQ_KEY, JSON.stringify(data));
+    }
+
+    function selectionSignature(ids) {
+        return [...ids].sort().join(',');
+    }
+
+    function registerSelectionSave(ids) {
+        if (!ids || ids.length === 0) return 0;
+        const store = getFrequentOrders();
+        const sig = selectionSignature(ids);
+        if (!store[sig]) {
+            store[sig] = { ids: [...ids].sort(), count: 0 };
+        }
+        store[sig].count += 1;
+        store[sig].last = Date.now();
+        saveFrequentOrders(store);
+        return store[sig].count;
+    }
+
+    // Восстановление из ссылки
+    if (window.location.hash.includes('#profile=')) {
+        try {
+            const encoded = window.location.hash.split('#profile=')[1];
+            const decoded = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+
+            if (decoded.dishes && Array.isArray(decoded.dishes)) {
+                decoded.dishes.forEach(id => {
+                    const dish = vkusnoMenu.find(d => d.id === id);
+                    if (dish && !selectedDishes.some(d => d.id === id)) {
+                        selectedDishes.push(dish);
+                    }
+                });
+            }
+            try {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            } catch (e) {
+                // На file:// replaceState может быть запрещён — не критично
+            }
+        } catch (e) {
+            console.error("Ошибка чтения профиля из ссылки:", e);
+        }
+    }
+
     // ==========================================
     // 1. ОТРИСОВКА МЕНЮ
     // ==========================================
-    // Отрисовка меню
-    // Отрисовка меню
+    // 1. Заполняем поиск
+    const datalist = document.getElementById('food-list');
+    if (datalist) {
+        vkusnoMenu.forEach(dish => {
+            const option = document.createElement('option');
+            option.value = dish.name;
+            datalist.appendChild(option);
+        });
+    }
+
+    // Обработка выбора из поиска
+    const searchInput = document.getElementById('food-search');
+    if (searchInput) {
+        searchInput.addEventListener('change', (e) => {
+            const selectedName = e.target.value;
+            const dish = vkusnoMenu.find(d => d.name === selectedName);
+            if (dish) {
+                const isAlreadySelected = selectedDishes.some(d => d.id === dish.id);
+                if (!isAlreadySelected) {
+                    selectedDishes.push(dish);
+                    updateTray();
+                    const menuBtn = document.querySelector(`.menu-btn[data-id="${dish.id}"]`);
+                    if (menuBtn) menuBtn.classList.add('active');
+                }
+                searchInput.value = '';
+            }
+        });
+    }
+
+    // 2. Пресеты (готовые сценарии)
+    const presets = [
+        { name: '🍔 Сытный обед', items: ['v_big_hit', 'v_fries_m', 'v_cola'] },
+        { name: '🍗 Перекус', items: ['v_nuggets_6', 'v_fries_s'] },
+        { name: '🍳 Утренний', items: ['v_muffin_egg_cheese', 'v_cappuccino'] },
+        { name: '🥗 Легкий', items: ['v_salad_caesar', 'v_juice_apple'] }
+    ];
+
+    const presetsRow = document.getElementById('presets-row');
+    if (presetsRow) {
+        presets.forEach(preset => {
+            const btn = document.createElement('button');
+            btn.className = 'preset-btn';
+            btn.innerText = preset.name;
+            btn.addEventListener('click', () => {
+                preset.items.forEach(id => {
+                    const dish = vkusnoMenu.find(d => d.id === id);
+                    if (dish && !selectedDishes.some(d => d.id === id)) {
+                        selectedDishes.push(dish);
+                        const menuBtn = document.querySelector(`.menu-btn[data-id="${id}"]`);
+                        if (menuBtn) menuBtn.classList.add('active');
+                    }
+                });
+                updateTray();
+            });
+            presetsRow.appendChild(btn);
+        });
+    }
+
+    // 3. Повторить прошлый заказ
+    const lastOrderBtn = document.getElementById('repeat-last-btn');
+    if (lastOrderBtn) {
+        const savedOrder = localStorage.getItem('last_app_order');
+        if (savedOrder) {
+            lastOrderBtn.style.display = 'block';
+            lastOrderBtn.addEventListener('click', () => {
+                const ids = JSON.parse(savedOrder);
+                ids.forEach(id => {
+                    const dish = vkusnoMenu.find(d => d.id === id);
+                    if (dish && !selectedDishes.some(d => d.id === id)) {
+                        selectedDishes.push(dish);
+                        const menuBtn = document.querySelector(`.menu-btn[data-id="${id}"]`);
+                        if (menuBtn) menuBtn.classList.add('active');
+                    }
+                });
+                updateTray();
+            });
+        }
+    }
+
+    // Отрисовка кнопок меню
     vkusnoMenu.forEach(dish => {
         const btn = document.createElement('button');
         btn.className = 'menu-btn';
+        btn.dataset.id = dish.id;
 
         // Эмодзи групп
         const groups = dish.groups || [];
@@ -69,6 +209,74 @@ document.addEventListener('DOMContentLoaded', () => {
             catContainer.appendChild(btn);
         }
     });
+
+    // Отмечаем восстановленные из ссылки блюда активными
+    selectedDishes.forEach(dish => {
+        const btn = document.querySelector(`.menu-btn[data-id="${dish.id}"]`);
+        if (btn) btn.classList.add('active');
+    });
+
+    // Если выбор восстановлен из ссылки — сразу пересчитываем поднос
+    if (selectedDishes.length > 0) {
+        updateTray();
+    }
+
+    // ==========================================
+    // ЧАСТЫЕ ЗАКАЗЫ: применение и отрисовка
+    // ==========================================
+    function applySelection(ids, clearFirst = true) {
+        if (clearFirst) {
+            selectedDishes = [];
+            document.querySelectorAll('.menu-btn.active').forEach(b => b.classList.remove('active'));
+        }
+        ids.forEach(id => {
+            const dish = vkusnoMenu.find(d => d.id === id);
+            if (dish && !selectedDishes.some(d => d.id === id)) {
+                selectedDishes.push(dish);
+                const menuBtn = document.querySelector(`.menu-btn[data-id="${id}"]`);
+                if (menuBtn) menuBtn.classList.add('active');
+            }
+        });
+        updateTray();
+    }
+
+    function renderFrequentOrders() {
+        const row = document.getElementById('frequent-row');
+        const container = document.getElementById('frequent-container');
+        if (!row || !container) return;
+
+        const store = getFrequentOrders();
+        const items = Object.values(store)
+            .filter(item => item.count > 3)
+            .sort((a, b) => b.count - a.count);
+
+        row.innerHTML = '';
+        if (items.length === 0) {
+            container.style.display = 'none';
+            return;
+        }
+
+        container.style.display = 'block';
+        items.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = 'preset-btn frequent-preset';
+
+            const names = item.ids.map(id => {
+                const dish = vkusnoMenu.find(d => d.id === id);
+                return dish ? dish.name : id;
+            });
+            const shortNames = names.slice(0, 2).join(' + ') + (names.length > 2 ? ` + ещё ${names.length - 2}` : '');
+            btn.innerText = `⭐ ${shortNames} (×${item.count})`;
+            btn.title = names.join(' + ');
+
+            btn.addEventListener('click', () => {
+                applySelection(item.ids, true);
+            });
+            row.appendChild(btn);
+        });
+    }
+
+    renderFrequentOrders();
 
     // ==========================================
     // 2. ЛОГИКА ВЫБОРА БЛЮД
@@ -120,9 +328,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const trayEl = document.getElementById('tray-circle');
         if (trayEl) {
-            trayEl.style.setProperty('--fill-veg', fillVeg + '%');
-            trayEl.style.setProperty('--fill-protein', fillProt + '%');
-            trayEl.style.setProperty('--fill-carbs', fillCarbs + '%');
+            trayEl.style.setProperty('--fill-veg', round1(fillVeg) + '%');
+            trayEl.style.setProperty('--fill-protein', round1(fillProt) + '%');
+            trayEl.style.setProperty('--fill-carbs', round1(fillCarbs) + '%');
         }
 
         // --- 3.2. ОТРИСОВКА ЭМОДЗИ ---
@@ -165,7 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const targetFat = 75;
             const fatPercent = Math.min((totalF / targetFat) * 100, 100);
 
-            fatsBarFill.style.width = fatPercent + '%';
+            fatsBarFill.style.width = round1(fatPercent) + '%';
 
             if (totalF < 40) {
                 fatsStatusText.innerHTML = 'Жиров мало';
@@ -184,13 +392,18 @@ document.addEventListener('DOMContentLoaded', () => {
             fatsIndicator.style.display = 'none';
         }
 
-        // --- 3.4. РАСЧЕТ БЖУ ---
+        // --- 3.4. РАСЧЕТ БЖУ (с округлением до 1 знака) ---
+        const pR = round1(totalP);
+        const fR = round1(totalF);
+        const cR = round1(totalC);
+        const kcalR = round1(totalKcal);
+
         let ratioText = "0 : 0 : 0";
-        if (totalP > 0) {
-            ratioText = `1 : ${(totalF / totalP).toFixed(1)} : ${(totalC / totalP).toFixed(1)}`;
-        } else if (totalF > 0) {
-            ratioText = `0 : 1 : ${(totalC / totalF).toFixed(1)}`;
-        } else if (totalC > 0) {
+        if (pR > 0) {
+            ratioText = `1 : ${(fR / pR).toFixed(1)} : ${(cR / pR).toFixed(1)}`;
+        } else if (fR > 0) {
+            ratioText = `0 : 1 : ${(cR / fR).toFixed(1)}`;
+        } else if (cR > 0) {
             ratioText = `0 : 0 : 1`;
         }
 
@@ -203,12 +416,12 @@ document.addEventListener('DOMContentLoaded', () => {
             macrosDisplay.innerHTML = `
                 <div class="bju-header">
                     <span>Итого по чеку:</span>
-                    <span>${totalKcal} ккал</span>
+                    <span>${kcalR} ккал</span>
                 </div>
                 <div class="bju-macros">
-                    <span>Б: ${totalP}г</span>
-                    <span>Ж: ${totalF}г</span>
-                    <span>У: ${totalC}г</span>
+                    <span>Б: ${pR}г</span>
+                    <span>Ж: ${fR}г</span>
+                    <span>У: ${cR}г</span>
                 </div>
                 <div class="bju-ratio-box">
                     <div class="ratio-row">
@@ -225,39 +438,66 @@ document.addEventListener('DOMContentLoaded', () => {
             macrosDisplay.style.display = 'none';
         }
 
-        // --- 3.5. ЧЕСТНАЯ ОЦЕНКА И МОСТ ---
-        const bridgeSection = document.getElementById('bridge-section');
+        // === ОБНОВЛЕНИЕ КНОПКИ И СПИСКА ВЫБОРА ===
 
-        if (selectedDishes.length === 0) {
-            trayTip.innerHTML = 'Выберите блюда, чтобы получить совет по балансу.';
-            trayTip.className = 'smart-tip';
-            if (bridgeSection) bridgeSection.style.display = 'none';
-            return;
+        // 1. Обновляем текст на кнопке вверху
+        const openBtn = document.getElementById('open-selection-btn');
+        if (openBtn) {
+            openBtn.innerHTML = `📋 Что выбрали сегодня (${selectedDishes.length})`;
         }
 
-        trayTip.style.display = 'none';
-        if (bridgeSection) bridgeSection.style.display = 'block';
-
-        const orderList = document.getElementById('bridge-order-list');
-        if (orderList) {
-            orderList.innerHTML = selectedDishes.map(d => `<li>${d.name}</li>`).join('');
+        // 2. Формируем список блюд с кнопками удаления
+        const selectionList = document.getElementById('selection-list');
+        if (selectionList) {
+            if (selectedDishes.length === 0) {
+                selectionList.innerHTML = '<li style="color: #888; text-align: center; padding: 20px 0;">Список пока пуст. Добавьте блюда из меню.</li>';
+            } else {
+                selectionList.innerHTML = selectedDishes.map(dish => `
+                    <li class="selection-item">
+                        <span>${dish.name}</span>
+                        <button class="remove-item-btn" data-id="${dish.id}" title="Удалить">×</button>
+                    </li>
+                `).join('');
+            }
         }
+
+        // 3. Добавляем обработчики на кнопки удаления
+        document.querySelectorAll('.remove-item-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const idToRemove = btn.dataset.id;
+
+                // Удаляем из массива
+                const index = selectedDishes.findIndex(d => d.id === idToRemove);
+                if (index !== -1) {
+                    selectedDishes.splice(index, 1);
+                }
+
+                // Убираем подсветку с кнопки в меню
+                const menuBtn = document.querySelector(`.menu-btn[data-id="${idToRemove}"]`);
+                if (menuBtn) menuBtn.classList.remove('active');
+
+                // Перерисовываем всё
+                updateTray();
+            });
+        });
+
+        // 4. Формируем советы для блока "Добавьте позже"
+        const adviceList = document.getElementById('bridge-advice-list');
+        let adviceHtml = '';
 
         const missingProt = Math.max(0, 115 - totalP);
         const missingCarbs = Math.max(0, 291 - totalC);
 
-        const adviceList = document.getElementById('bridge-advice-list');
-        let adviceHtml = '';
-
         if (missingProt > 20) {
-            adviceHtml += `<div class="advice-row"><span class="advice-condition">Белка мало или нет:</span><span class="advice-action">🥩 Рыба, яйца, творог, бобовые</span></div>`;
+            adviceHtml += `<div class="advice-row"><span class="advice-condition">Белка мало:</span><span class="advice-action">🥩 Рыба, яйца, творог, бобовые</span></div>`;
         } else if (totalProteinServings > 0 && junkCount === 0) {
-            adviceHtml += `<div class="advice-row"><span class="advice-condition">Белок есть, но однообразный:</span><span class="advice-action">🫘 Добавьте бобовые или рыбу</span></div>`;
+            adviceHtml += `<div class="advice-row"><span class="advice-condition">Белок однообразный:</span><span class="advice-action">🫘 Добавьте бобовые или рыбу</span></div>`;
         }
 
         if (missingCarbs > 50) {
             adviceHtml += `<div class="advice-row"><span class="advice-condition">Углеводов мало:</span><span class="advice-action">🌾 Гречка, овсянка, хлеб</span></div>`;
-        } else if (totalCarbs > 200) {
+        } else if (totalC > 200) {
             adviceHtml += `<div class="advice-row"><span class="advice-condition">Углеводов много:</span><span class="advice-action">🥦 Овощи вместо гарнира</span></div>`;
         }
 
@@ -268,15 +508,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (junkCount >= 1) {
-            adviceHtml += `<div class="advice-row"><span class="advice-condition">Был сладкий десерт/напиток:</span><span class="advice-action">💧 Вода или чай без сахара</span></div>`;
+            adviceHtml += `<div class="advice-row"><span class="advice-condition">Сладкий десерт/напиток:</span><span class="advice-action">💧 Вода или чай без сахара</span></div>`;
         }
         if (selectedDishes.some(d => d.groups && d.groups.includes('sauce'))) {
-            adviceHtml += `<div class="advice-row"><span class="advice-condition">Много соуса и солёного:</span><span class="advice-action">🥒 Свежие овощи и зелень</span></div>`;
+            adviceHtml += `<div class="advice-row"><span class="advice-condition">Много соуса:</span><span class="advice-action">🥒 Свежие овощи и зелень</span></div>`;
         }
 
         adviceHtml += `<div class="advice-row"><span class="advice-condition">Всегда:</span><span class="advice-action">🥗 Овощной салат и фрукты</span></div>`;
 
         if (adviceList) adviceList.innerHTML = adviceHtml;
+
+        const greenScore = Math.round(totalVeggiePortions * 20);
+        if (isPro) saveToHistory(selectedDishes, greenScore);
     }
 
     // ==========================================
@@ -317,6 +560,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const history = JSON.parse(localStorage.getItem('app_week_history') || '{}');
         const tracker = document.getElementById('week-tracker');
         const advice = document.getElementById('home-advice');
+        if (!tracker || !advice) return;
 
         let daysCount = Object.keys(history).length;
         let totalGreen = 0;
@@ -324,7 +568,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tracker.innerHTML = `<h4>Вы посетили ресторан ${daysCount} раз(а) за неделю.</h4>`;
 
         for (let date in history) {
-            totalGreen += history[date].green;
+            totalGreen += (history[date].green || 0);
             tracker.innerHTML += `<div class="day-record">📅 ${date}: ${history[date].green > 20 ? '🟢' : '🔴'} (Блюд: ${history[date].dishes.length})</div>`;
         }
 
@@ -337,6 +581,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     }
+
     // ==========================================
     // 5. МОДАЛЬНОЕ ОКНО ДЕТАЛЕЙ
     // ==========================================
@@ -411,5 +656,76 @@ document.addEventListener('DOMContentLoaded', () => {
         modal.onclick = (e) => {
             if (e.target === modal) modal.style.display = 'none';
         };
+    }
+
+    // ==========================================
+    // УПРАВЛЕНИЕ МОДАЛЬНЫМ ОКНОМ ВЫБОРА
+    // ==========================================
+    const openSelectionBtn = document.getElementById('open-selection-btn');
+    const selectionModal = document.getElementById('selection-modal');
+    const closeSelectionBtn = document.getElementById('close-selection-modal');
+
+    if (openSelectionBtn && selectionModal) {
+        openSelectionBtn.addEventListener('click', () => {
+            selectionModal.style.display = 'flex';
+        });
+    }
+
+    if (closeSelectionBtn && selectionModal) {
+        closeSelectionBtn.addEventListener('click', () => {
+            selectionModal.style.display = 'none';
+        });
+    }
+
+    if (selectionModal) {
+        selectionModal.addEventListener('click', (e) => {
+            if (e.target === selectionModal) selectionModal.style.display = 'none';
+        });
+    }
+
+    // ==========================================
+    // СОХРАНЕНИЕ ВЫБОРА
+    // ==========================================
+    const saveProfileBtn = document.getElementById('save-profile-btn');
+    const toastEl = document.getElementById('toast-message');
+
+    function showToast(message) {
+        if (!toastEl) return;
+        toastEl.innerText = message;
+        toastEl.classList.add('show');
+        setTimeout(() => toastEl.classList.remove('show'), 3000);
+    }
+
+    if (saveProfileBtn) {
+        saveProfileBtn.addEventListener('click', () => {
+            if (selectedDishes.length === 0) {
+                showToast('Сначала выберите блюда!');
+                return;
+            }
+
+            const ids = selectedDishes.map(d => d.id);
+            const saveCount = registerSelectionSave(ids);
+            renderFrequentOrders();
+
+            const dataToSave = {
+                dishes: ids
+            };
+
+            const jsonStr = JSON.stringify(dataToSave);
+            const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+
+            const baseUrl = window.location.href.split('#')[0];
+            const link = baseUrl + '#profile=' + encoded;
+
+            navigator.clipboard.writeText(link).then(() => {
+                if (saveCount > 3) {
+                    showToast(`Выбор сохранён (${saveCount} раз) — добавлен в «Частые заказы». Ссылка скопирована.`);
+                } else {
+                    showToast('Выбор сохранён! Ссылка скопирована.');
+                }
+            }).catch(err => {
+                prompt('Скопируйте ссылку для сохранения выбора вручную:', link);
+            });
+        });
     }
 });

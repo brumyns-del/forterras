@@ -9,12 +9,43 @@
 </head>
 
 <body>
+                    <!-- ПАНЕЛЬ БЫСТРОГО ВВОДА -->
+                    <div class="quick-input-panel">
+                                            <!-- Кнопка вызова окна с выбором -->
+                                            <button id="open-selection-btn" class="quick-btn" style="background: #fff; border-style: solid; margin-bottom: 10px;">
+                                                📋 Что выбрали сегодня (0)
+                                            </button>
+                        <!-- 1. Строка поиска -->
+                        <div class="search-box">
+                            <input type="text" id="food-search" list="food-list" placeholder="🔍 Начните вводить блюдо..."
+                                autocomplete="off">
+                            <datalist id="food-list"></datalist>
+                        </div>
+                    
+                        <!-- 2. Повтор заказа + Предупреждение -->
+                        <button id="repeat-last-btn" class="quick-btn" style="display: none;">
+                            🔄 Повторить прошлый заказ
+                        </button>
+                        <p class="history-warning">
+                            ℹ️ Сохраните выбор, ссылка упростит выбор при заходе с другого устройства.
+                        </p>
+                    
+                                                <!-- 3. Пресеты -->
+                                                <div class="presets-container">
+                                                    <div class="presets-title">Готовые сценарии:</div>
+                                                    <div class="presets-row" id="presets-row"></div>
+                                                </div>
+                                                <div class="presets-container" id="frequent-container" style="display: none; margin-top: 10px;">
+                                                    <div class="presets-title">Частые заказы (сохранены 4+ раза):</div>
+                                                    <div class="presets-row" id="frequent-row"></div>
+                                                </div>
+                    </div>
     <div class="container">
         <header>
             <div class="logo">🍔 Вкусно — и точка</div>
             <div class="subtitle">Апгрейд чека</div>
-            <p class="desc">Не отказывайтесь от любимого. Просто добавьте правильный цвет, чтобы сбалансировать поднос.
-                Здесь вкусно и сытно, но постарайтесь сбалансировать рацион дома.</p>
+            <p class="desc">Не отказывайтесь от любимого. Здесь вкусно и сытно, но постарайтесь сбалансировать рацион дома. Просто добавьте правильный цвет, чтобы сбалансировать поднос.
+                </p>
         </header>
 
         <nav class="top-nav">
@@ -156,27 +187,31 @@
             </div>
         </div>
 
-        <!-- БЛОК МОСТА (ПОДНОС - ТАРЕЛКА) -->
-        <div class="bridge-section" id="bridge-section" style="display: none;">
-            <div class="bridge-intro">В большинстве заказов мало овощей, фруктов и клетчатки. Добавьте их дома.</div>
-            <div class="bridge-grid">
-                <div class="bridge-left">
-                    <h4>Ваш заказ (Поднос)</h4>
-                    <ul id="bridge-order-list"></ul>
-                </div>
-                <div class="bridge-arrow">→</div>
-                <div class="bridge-right">
-                    <h4>Добавьте дома (Тарелка)</h4>
-                    <div id="bridge-advice-list"></div>
-                    <a href="../../../raznotsvetnaya-tarelka/index.html" class="btn-buy"
-                        style="display: block; text-align: center; margin-top: 15px; text-decoration: none; padding: 10px; font-size: 0.9rem;">Сбалансировать
-                        ужин →</a>
+            <!-- МОДАЛЬНОЕ ОКНО: ЧТО ВЫБРАЛИ СЕГОДНЯ -->
+            <div class="modal-overlay" id="selection-modal" style="display: none;">
+                <div class="modal-card">
+                    <button class="modal-close" id="close-selection-modal">×</button>
+                    <h2>📋 Что выбрали сегодня</h2>
+            
+                    <ul id="selection-list" class="selection-list">
+                        <!-- Сюда JS будет выводить блюда -->
+                    </ul>
+            
+                                <button id="save-profile-btn" class="btn-save-profile">
+                                    💾 Сохранить выбор
+                                </button>
+                    <div class="bridge-advice-block">
+                        <h4>Добавьте позже (дома):</h4>
+                        <div id="bridge-advice-list"></div>
+                        <a href="../../../raznotsvetnaya-tarelka/index.html" class="btn-buy"
+                            style="display: block; text-align: center; margin-top: 15px; text-decoration: none; padding: 10px; font-size: 0.9rem;">
+                            Сбалансировать выбор →
+                        </a>
+                    </div>
+            
+                    
                 </div>
             </div>
-            <div class="bridge-disclaimer">Даны общие рекомендации для здоровых взрослых. При некоторых заболеваниях и
-                диетах будут отдельные рекомендации и обязательно посоветуйтесь с врачом.</div>
-        </div>
-
         <!-- БЛОК PRO -->
         <div class="pro-section">
             <div class="pro-header">
@@ -219,7 +254,18 @@
             </div>
         </div>
     </div>
-
+    <!-- Подвал с рекомендациями -->
+    <div
+        style="text-align: center; margin-top: 30px; margin-bottom: 20px; font-size: 0.75rem; color: #888; padding: 0 20px;">
+        Даны общие рекомендации для здоровых взрослых. При некоторых заболеваниях и диетах будут отдельные рекомендации и
+        обязательно посоветуйтесь с врачом.
+    </div>
+        <div class="brand-disclaimer">
+            Проект является независимым информационным сервисом и не аффилирован с упомянутыми брендами. Все названия блюд и
+            товарные знаки принадлежат их правообладателям.
+        </div>
+        <!-- Уведомление о копировании -->
+        <div id="toast-message" class="toast">Выбор сохранён. Ссылка скопирована.</div>
     <!-- ПОДКЛЮЧАЕМ СКРИПТЫ -->
     <script src="../../../raznotsvetnaya-tarelka/data/plateStrategies.js"></script>
     <script src="../../../raznotsvetnaya-tarelka/data/products-db.js"></script>

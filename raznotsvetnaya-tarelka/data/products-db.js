@@ -279,7 +279,38 @@ App.DB = {
                 { id: 'v_milkshake_strawberry', name: 'Коктейль клубничный', category: 'milkshake', groups: ['drink', 'dairy', 'sweet'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 232, p: 5.5, f: 4.5, c: 42 }, servings: { carbs: 1.5 } },
                 { id: 'v_milkshake_vanilla', name: 'Коктейль ванильный', category: 'milkshake', groups: ['drink', 'dairy', 'sweet'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 229, p: 5.4, f: 4.5, c: 42 }, servings: { carbs: 1.5 } },
                 { id: 'v_milkshake_chocolate', name: 'Коктейль шоколадный', category: 'milkshake', groups: ['drink', 'dairy', 'sweet'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 231, p: 5.8, f: 4.8, c: 41 }, servings: { carbs: 1.5 } },
-                { id: 'v_milkshake_cherry', name: 'Коктейль Черешня', category: 'milkshake', groups: ['drink', 'dairy', 'sweet'], green: 0, protein: false, junk: true, dye: true, macros: { kcal: 216, p: 5.3, f: 4.4, c: 39 }, servings: { carbs: 1.5 } }
+                { id: 'v_milkshake_cherry', name: 'Коктейль Черешня', category: 'milkshake', groups: ['drink', 'dairy', 'sweet'], green: 0, protein: false, junk: true, dye: true, macros: { kcal: 216, p: 5.3, f: 4.4, c: 39 }, servings: { carbs: 1.5 } },
+                // --- ОСТАЛЬНЫЕ ЗАВТРАКИ ---
+                { id: 'v_syrniki', name: 'Сырники', category: 'omelette', groups: ['dairy', 'sweet', 'grain'], green: 0, protein: true, junk: true, dye: false, macros: { kcal: 221, p: 18, f: 2.6, c: 31 }, servings: { protein: 1.5, carbs: 1 } },
+                { id: 'v_big_breakfast', name: 'Большой завтрак', category: 'omelette', groups: ['protein', 'grain', 'fat'], green: 0, protein: true, junk: false, dye: false, macros: { kcal: 448, p: 26, f: 24, c: 32 }, servings: { protein: 2, carbs: 1 } },
+                { id: 'v_potato_pancake', name: 'Картофельный Оладушек', category: 'snack', groups: ['grain', 'fat'], green: 0, protein: false, junk: false, dye: false, macros: { kcal: 94, p: 1.7, f: 5, c: 9.9 }, servings: { carbs: 0.5 } },
+                { id: 'v_big_breakfast_sausage', name: 'Большой завтрак с сосисками', category: 'omelette', groups: ['protein', 'grain', 'fat'], green: 0, protein: true, junk: false, dye: false, macros: { kcal: 446, p: 27, f: 23, c: 32 }, servings: { protein: 2, carbs: 1 } },
+                { id: 'v_fresh_roll_sausage', name: 'Фреш Ролл с сосисками', category: 'breakfast', groups: ['protein', 'grain', 'veg', 'sauce'], green: 5, protein: true, junk: false, dye: false, macros: { kcal: 491, p: 22, f: 31, c: 30 }, servings: { protein: 1.5, carbs: 1, veggies: 0.5 } },
+                { id: 'v_omelet_sausage', name: 'Омлет с сосисками', category: 'omelette', groups: ['protein', 'grain', 'fat'], green: 0, protein: true, junk: false, dye: false, macros: { kcal: 446, p: 27, f: 23, c: 32 }, servings: { protein: 2, carbs: 1 } },
+                { id: 'v_scrambled_eggs_sausage', name: 'Яичница с сосисками', category: 'omelette', groups: ['protein', 'grain', 'fat'], green: 0, protein: true, junk: false, dye: false, macros: { kcal: 446, p: 27, f: 23, c: 32 }, servings: { protein: 2, carbs: 1 } },
+
+                // --- ТОРТЫ И ПИРОЖНЫЕ ---
+                { id: 'v_cheesecake_strawberry', name: 'Клубничный чизкейк', category: 'pie', groups: ['sweet', 'dairy', 'fat'], green: 0, protein: false, junk: true, dye: true, macros: { kcal: 296, p: 4.8, f: 15, c: 35 }, servings: { carbs: 1.5 } },
+                { id: 'v_tort_chocolate', name: 'Торт Шоколадный', category: 'pie', groups: ['sweet', 'grain', 'fat'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 419, p: 4.5, f: 25, c: 45 }, servings: { carbs: 2 } },
+                { id: 'v_tvorozhnik', name: 'Творожник', category: 'pie', groups: ['sweet', 'dairy', 'grain'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 197, p: 6, f: 9, c: 23 }, servings: { carbs: 1 } },
+                { id: 'v_potato_cake', name: 'Пирожное Картошка', category: 'pie', groups: ['sweet', 'fat'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 341, p: 3.6, f: 22, c: 33 }, servings: { carbs: 1.5 } },
+                { id: 'v_macarons', name: 'Макарони (набор)', category: 'pie', groups: ['sweet'], green: 0, protein: false, junk: true, dye: true, macros: { kcal: 68, p: 1.3, f: 2.7, c: 9.4 }, servings: { carbs: 0.5 } },
+                { id: 'v_cheesecake_classic', name: 'Чизкейк классический', category: 'pie', groups: ['sweet', 'dairy', 'fat'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 426, p: 7.5, f: 26, c: 40 }, servings: { carbs: 2 } },
+                { id: 'v_tart_cherry', name: 'Шоколадный тарт с вишней', category: 'pie', groups: ['sweet', 'grain', 'fruit'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 298, p: 4.1, f: 11, c: 46 }, servings: { carbs: 1.5 } },
+                { id: 'v_cheesecake_sansebastian', name: 'Чизкейк Сан-Себастьян', category: 'pie', groups: ['sweet', 'dairy', 'fat'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 233, p: 4.2, f: 15, c: 20 }, servings: { carbs: 1 } },
+                { id: 'v_apple_pie', name: 'Премиальный яблочный пирог', category: 'pie', groups: ['sweet', 'grain', 'fruit'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 285, p: 2.9, f: 9.3, c: 47 }, servings: { carbs: 1.5 } },
+                { id: 'v_raspberry_tartlet', name: 'Малиновая тарталетка', category: 'pie', groups: ['sweet', 'fruit', 'grain'], green: 0, protein: false, junk: true, dye: true, macros: { kcal: 311, p: 4.2, f: 16, c: 38 }, servings: { carbs: 1.5 } },
+                { id: 'v_nuts_condensed_milk', name: 'Орешки со сгущенным молоком', category: 'pie', groups: ['sweet', 'grain'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 356, p: 6.1, f: 9.8, c: 59 }, servings: { carbs: 2 } },
+                { id: 'v_cupcake_caramel', name: 'Капкейк Соленая карамель', category: 'pie', groups: ['sweet', 'dairy', 'fat'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 388, p: 4.3, f: 25, c: 37 }, servings: { carbs: 1.5 } },
+                { id: 'v_tropical_cake', name: 'Пирожное Тропический подарок', category: 'pie', groups: ['sweet', 'fruit'], green: 0, protein: false, junk: true, dye: true, macros: { kcal: 225, p: 5.4, f: 9, c: 31 }, servings: { carbs: 1 } },
+                { id: 'v_profiterole_caramel', name: 'Пирожное Профитроль карамельный', category: 'pie', groups: ['sweet', 'dairy'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 155, p: 3.2, f: 9.6, c: 14 }, servings: { carbs: 1 } },
+
+                // --- ВЫПЕЧКА ---
+                { id: 'v_croissant', name: 'Круассан', category: 'pie', groups: ['grain', 'fat'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 213, p: 4.3, f: 12, c: 22 }, servings: { carbs: 1 } },
+                { id: 'v_croissant_classic', name: 'Круассан классический', category: 'pie', groups: ['grain', 'fat'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 232, p: 4.1, f: 12, c: 28 }, servings: { carbs: 1 } },
+                { id: 'v_cookie_chocolate', name: 'Печенье шоколадное', category: 'pie', groups: ['sweet', 'grain'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 310, p: 4.1, f: 15, c: 40 }, servings: { carbs: 1.5 } },
+                { id: 'v_cookie_raspberry', name: 'Печенье Малина-Белый шоколад', category: 'pie', groups: ['sweet', 'grain', 'fruit'], green: 0, protein: false, junk: true, dye: true, macros: { kcal: 332, p: 3.8, f: 13, c: 49 }, servings: { carbs: 1.5 } },
+                { id: 'v_croissant_chocolate', name: 'Шоколадный круассан', category: 'pie', groups: ['sweet', 'grain', 'fat'], green: 0, protein: false, junk: true, dye: false, macros: { kcal: 274, p: 4.7, f: 14, c: 33 }, servings: { carbs: 1.5 } }
             ]
         }
     }

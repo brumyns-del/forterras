@@ -9,43 +9,50 @@
 </head>
 
 <body>
-                    <!-- ПАНЕЛЬ БЫСТРОГО ВВОДА -->
-                    <div class="quick-input-panel">
-                                            <!-- Кнопка вызова окна с выбором -->
-                                            <button id="open-selection-btn" class="quick-btn" style="background: #fff; border-style: solid; margin-bottom: 10px;">
-                                                📋 Что выбрали сегодня (0)
-                                            </button>
-                        <!-- 1. Строка поиска -->
-                        <div class="search-box">
-                            <input type="text" id="food-search" list="food-list" placeholder="🔍 Начните вводить блюдо..."
-                                autocomplete="off">
-                            <datalist id="food-list"></datalist>
-                        </div>
-                    
-                        <!-- 2. Повтор заказа + Предупреждение -->
-                        <button id="repeat-last-btn" class="quick-btn" style="display: none;">
-                            🔄 Повторить прошлый заказ
-                        </button>
-                        <p class="history-warning">
-                            ℹ️ Сохраните выбор, ссылка упростит выбор при заходе с другого устройства.
-                        </p>
-                    
-                                                <!-- 3. Пресеты -->
-                                                <div class="presets-container">
-                                                    <div class="presets-title">Готовые сценарии:</div>
-                                                    <div class="presets-row" id="presets-row"></div>
-                                                </div>
-                                                <div class="presets-container" id="frequent-container" style="display: none; margin-top: 10px;">
-                                                    <div class="presets-title">Частые заказы (сохранены 4+ раза):</div>
-                                                    <div class="presets-row" id="frequent-row"></div>
-                                                </div>
-                    </div>
+    <!-- ПАНЕЛЬ БЫСТРОГО ВВОДА -->
+    <div class="quick-input-panel">
+        <!-- 1. Строка поиска -->
+        <div class="search-box">
+            <input type="text" id="food-search" list="food-list" placeholder="🔍 Начните вводить блюдо..."
+                autocomplete="off">
+            <datalist id="food-list"></datalist>
+        </div>
+
+        <!-- 2. Повтор заказа + Предупреждение -->
+        <button id="repeat-last-btn" class="quick-btn" style="display: none;">
+            🔄 Повторить прошлый заказ
+        </button>
+        <p class="history-warning">
+            ℹ️ История заказов не сохранится при заходе с другого устройства.
+        </p>
+
+        <!-- 3. Пресеты (раскрывающиеся) -->
+        <div class="presets-container">
+            <div class="presets-title">Готовые сценарии (нажмите для выбора варианта):</div>
+            <div class="presets-row" id="presets-row"></div>
+            <div id="preset-variants-panel" class="preset-variants-panel" style="display: none;"></div>
+        </div>
+
+        <!-- 4. Частые заказы -->
+        <div class="presets-container" id="frequent-container" style="display: none; margin-top: 10px;">
+            <div class="presets-title">Частые заказы (сохранены 4+ раза):</div>
+            <div class="presets-row" id="frequent-row"></div>
+        </div>
+
+        <!-- 5. Кнопка вызова окна с выбором (перенесена ниже сценариев) -->
+        <button id="open-selection-btn" class="quick-btn"
+            style="background: #fff; border-style: solid; margin-top: 12px; margin-bottom: 0;">
+            📋 Что выбрали сегодня: список и рекомендации (0)
+        </button>
+    </div>
+
     <div class="container">
         <header>
             <div class="logo">🍔 Вкусно — и точка</div>
             <div class="subtitle">Апгрейд чека</div>
-            <p class="desc">Не отказывайтесь от любимого. Здесь вкусно и сытно, но постарайтесь сбалансировать рацион дома. Просто добавьте правильный цвет, чтобы сбалансировать поднос.
-                </p>
+            <p class="desc">Не отказывайтесь от любимого. Здесь вкусно и сытно, но постарайтесь сбалансировать рацион
+                дома. Просто добавьте правильный цвет, чтобы сбалансировать поднос.
+            </p>
         </header>
 
         <nav class="top-nav">
@@ -137,32 +144,32 @@
 
             <!-- ПРАВАЯ КОЛОНКА: ПОДНОС -->
             <div class="tray-panel">
-                                <div class="legend-box">
-                                    <div class="legend-grid">
-                                        <span>🥦 Овощи</span>
-                                        <span>🍎 Фрукты</span>
-                                        <span>🍗 Белок</span>
-                                        <span>🌾 Злаки</span>
-                                        <span>🥛 Молочное</span>
-                                        <span>🧈 Жиры</span>
-                                        <span>🥫 Соусы</span>
-                                        <span>🍬 Сладкое</span>
-                                    </div>
-                                </div>
-                                
-                                <div class="tray" id="tray-circle">
-                                    <div class="tray-sector pc-veg" id="tray-veg"></div>
-                                    <div class="tray-sector pc-protein" id="tray-protein"></div>
-                                    <div class="tray-sector pc-carbs" id="tray-carbs"></div>
-                                </div>
-                                
-                                <div style="font-size: 0.8rem; color: #555; text-align: center; margin-bottom: 15px;">
-                                    Окраска подноса:<br>
-                                    <span style="color: #43a047; font-weight: bold;">Зеленый</span> – овощи/фрукты,
-                                    <span style="color: #f9a825; font-weight: bold;">Желтый</span> – углеводы,
-                                    <span style="color: #d84315; font-weight: bold;">Красный</span> – белки.
-                                </div>
-                
+                <div class="legend-box">
+                    <div class="legend-grid">
+                        <span>🥦 Овощи</span>
+                        <span>🍎 Фрукты</span>
+                        <span>🍗 Белок</span>
+                        <span>🌾 Злаки</span>
+                        <span>🥛 Молочное</span>
+                        <span>🧈 Жиры</span>
+                        <span>🥫 Соусы</span>
+                        <span>🍬 Сладкое</span>
+                    </div>
+                </div>
+
+                <div class="tray" id="tray-circle">
+                    <div class="tray-sector pc-veg" id="tray-veg"></div>
+                    <div class="tray-sector pc-protein" id="tray-protein"></div>
+                    <div class="tray-sector pc-carbs" id="tray-carbs"></div>
+                </div>
+
+                <div style="font-size: 0.8rem; color: #555; text-align: center; margin-bottom: 15px;">
+                    Окраска подноса:<br>
+                    <span style="color: #43a047; font-weight: bold;">Зеленый</span> – овощи/фрукты,
+                    <span style="color: #f9a825; font-weight: bold;">Желтый</span> – углеводы,
+                    <span style="color: #d84315; font-weight: bold;">Красный</span> – белки.
+                </div>
+
                 <!-- Шкала жиров -->
                 <div class="fats-indicator" id="fats-indicator" style="display: none; margin-bottom: 15px;">
                     <div class="fats-status" id="fats-status-text"></div>
@@ -187,31 +194,36 @@
             </div>
         </div>
 
-            <!-- МОДАЛЬНОЕ ОКНО: ЧТО ВЫБРАЛИ СЕГОДНЯ -->
-            <div class="modal-overlay" id="selection-modal" style="display: none;">
-                <div class="modal-card">
-                    <button class="modal-close" id="close-selection-modal">×</button>
-                    <h2>📋 Что выбрали сегодня</h2>
-            
-                    <ul id="selection-list" class="selection-list">
-                        <!-- Сюда JS будет выводить блюда -->
-                    </ul>
-            
-                                <button id="save-profile-btn" class="btn-save-profile">
-                                    💾 Сохранить выбор
-                                </button>
-                    <div class="bridge-advice-block">
-                        <h4>Добавьте позже (дома):</h4>
-                        <div id="bridge-advice-list"></div>
-                        <a href="../../../raznotsvetnaya-tarelka/index.html" class="btn-buy"
-                            style="display: block; text-align: center; margin-top: 15px; text-decoration: none; padding: 10px; font-size: 0.9rem;">
-                            Сбалансировать выбор →
-                        </a>
+        <!-- МОДАЛЬНОЕ ОКНО: ЧТО ВЫБРАЛИ СЕГОДНЯ -->
+        <div class="modal-overlay" id="selection-modal" style="display: none;">
+            <div class="modal-card">
+                <button class="modal-close" id="close-selection-modal">×</button>
+                <h2>📋 Что выбрали сегодня: список и рекомендации</h2>
+
+                <ul id="selection-list" class="selection-list">
+                    <!-- Сюда JS будет выводить блюда -->
+                </ul>
+
+                <button id="save-profile-btn" class="btn-save-profile">
+                    💾 Сохранить выбор
+                </button>
+
+                <div class="bridge-advice-block">
+                    <h4>Рекомендации</h4>
+                    <div class="advice-table-header">
+                        <span>Анализ</span>
+                        <span class="advice-arrow">→</span>
+                        <span>Добавьте позже</span>
                     </div>
-            
-                    
+                    <div id="bridge-advice-list" class="advice-grid"></div>
+                    <a href="../../../raznotsvetnaya-tarelka/index.html" class="btn-buy"
+                        style="display: block; text-align: center; margin-top: 15px; text-decoration: none; padding: 10px; font-size: 0.9rem;">
+                        Сбалансировать выбор →
+                    </a>
                 </div>
             </div>
+        </div>
+
         <!-- БЛОК PRO -->
         <div class="pro-section">
             <div class="pro-header">
@@ -254,18 +266,23 @@
             </div>
         </div>
     </div>
+
     <!-- Подвал с рекомендациями -->
     <div
         style="text-align: center; margin-top: 30px; margin-bottom: 20px; font-size: 0.75rem; color: #888; padding: 0 20px;">
-        Даны общие рекомендации для здоровых взрослых. При некоторых заболеваниях и диетах будут отдельные рекомендации и
+        Даны общие рекомендации для здоровых взрослых. При некоторых заболеваниях и диетах будут отдельные рекомендации
+        и
         обязательно посоветуйтесь с врачом.
     </div>
-        <div class="brand-disclaimer">
-            Проект является независимым информационным сервисом и не аффилирован с упомянутыми брендами. Все названия блюд и
-            товарные знаки принадлежат их правообладателям.
-        </div>
-        <!-- Уведомление о копировании -->
-        <div id="toast-message" class="toast">Выбор сохранён. Ссылка скопирована.</div>
+
+    <div class="brand-disclaimer">
+        Проект является независимым информационным сервисом и не аффилирован с упомянутыми брендами. Все названия блюд и
+        товарные знаки принадлежат их правообладателям.
+    </div>
+
+    <!-- Уведомление о копировании -->
+    <div id="toast-message" class="toast">Выбор сохранён! Ссылка скопирована.</div>
+
     <!-- ПОДКЛЮЧАЕМ СКРИПТЫ -->
     <script src="../../../raznotsvetnaya-tarelka/data/plateStrategies.js"></script>
     <script src="../../../raznotsvetnaya-tarelka/data/products-db.js"></script>

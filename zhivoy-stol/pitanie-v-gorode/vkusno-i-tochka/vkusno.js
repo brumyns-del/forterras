@@ -110,31 +110,107 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 2. Пресеты (готовые сценарии)
+    // 2. Пресеты с раскрывающимися вариантами
     const presets = [
-        { name: '🍔 Сытный обед', items: ['v_big_hit', 'v_fries_m', 'v_cola'] },
-        { name: '🍗 Перекус', items: ['v_nuggets_6', 'v_fries_s'] },
-        { name: '🍳 Утренний', items: ['v_muffin_egg_cheese', 'v_cappuccino'] },
-        { name: '🥗 Легкий', items: ['v_salad_caesar', 'v_juice_apple'] }
+        {
+            id: 'filling',
+            name: '🍔 Сытный обед',
+            variants: [
+                { name: 'Классика: бургер + картофель + кола', items: ['v_big_hit', 'v_fries_m', 'v_cola'] },
+                { name: 'Без колы: бургер + картофель', items: ['v_big_hit', 'v_fries_m'] },
+                { name: 'Бургер + салат', items: ['v_big_hit', 'v_salad_caesar'] }
+            ]
+        },
+        {
+            id: 'snack',
+            name: '🍗 Перекус',
+            variants: [
+                { name: 'Наггетсы + картофель', items: ['v_nuggets_6', 'v_fries_s'] },
+                { name: 'Только наггетсы', items: ['v_nuggets_6'] },
+                { name: 'Картофель + салат', items: ['v_fries_s', 'v_salad_caesar'] }
+            ]
+        },
+        {
+            id: 'morning',
+            name: '🍳 Утренний',
+            variants: [
+                { name: 'Маффин + капучино', items: ['v_muffin_egg_cheese', 'v_cappuccino'] },
+                { name: 'Только маффин', items: ['v_muffin_egg_cheese'] },
+                { name: 'Маффин + сок', items: ['v_muffin_egg_cheese', 'v_juice_apple'] }
+            ]
+        },
+        {
+            id: 'light',
+            name: '🥗 Легкий',
+            variants: [
+                { name: 'Салат + яблочный сок', items: ['v_salad_caesar', 'v_juice_apple'] },
+                { name: 'Только салат', items: ['v_salad_caesar'] },
+                { name: 'Салат + капучино', items: ['v_salad_caesar', 'v_cappuccino'] }
+            ]
+        }
     ];
 
+    function addItemsToSelection(ids) {
+        ids.forEach(id => {
+            const dish = vkusnoMenu.find(d => d.id === id);
+            if (dish && !selectedDishes.some(d => d.id === id)) {
+                selectedDishes.push(dish);
+                const menuBtn = document.querySelector(`.menu-btn[data-id="${id}"]`);
+                if (menuBtn) menuBtn.classList.add('active');
+            }
+        });
+        updateTray();
+    }
+
     const presetsRow = document.getElementById('presets-row');
+    const variantsPanel = document.getElementById('preset-variants-panel');
+    let openPresetId = null;
+
+    function renderPresetVariants(preset, triggerBtn) {
+        if (!variantsPanel) return;
+
+        // Если этот же сценарий уже открыт — закрываем
+        if (openPresetId === preset.id) {
+            variantsPanel.style.display = 'none';
+            variantsPanel.innerHTML = '';
+            if (triggerBtn) triggerBtn.classList.remove('open');
+            openPresetId = null;
+            return;
+        }
+
+        // Сбрасываем подсветку у остальных кнопок
+        if (presetsRow) {
+            presetsRow.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('open'));
+        }
+
+        openPresetId = preset.id;
+        if (triggerBtn) triggerBtn.classList.add('open');
+
+        variantsPanel.innerHTML = '';
+        preset.variants.forEach(variant => {
+            const vBtn = document.createElement('button');
+            vBtn.className = 'preset-variant-btn';
+            vBtn.innerText = variant.name;
+            vBtn.addEventListener('click', () => {
+                addItemsToSelection(variant.items);
+                variantsPanel.style.display = 'none';
+                variantsPanel.innerHTML = '';
+                if (triggerBtn) triggerBtn.classList.remove('open');
+                openPresetId = null;
+            });
+            variantsPanel.appendChild(vBtn);
+        });
+        variantsPanel.style.display = 'flex';
+    }
+
     if (presetsRow) {
         presets.forEach(preset => {
             const btn = document.createElement('button');
             btn.className = 'preset-btn';
             btn.innerText = preset.name;
-            btn.addEventListener('click', () => {
-                preset.items.forEach(id => {
-                    const dish = vkusnoMenu.find(d => d.id === id);
-                    if (dish && !selectedDishes.some(d => d.id === id)) {
-                        selectedDishes.push(dish);
-                        const menuBtn = document.querySelector(`.menu-btn[data-id="${id}"]`);
-                        if (menuBtn) menuBtn.classList.add('active');
-                    }
-                });
-                updateTray();
-            });
+            btn.dataset.presetId = preset.id;
+            btn.type = 'button';
+            btn.addEventListener('click', () => renderPresetVariants(preset, btn));
             presetsRow.appendChild(btn);
         });
     }
@@ -147,15 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
             lastOrderBtn.style.display = 'block';
             lastOrderBtn.addEventListener('click', () => {
                 const ids = JSON.parse(savedOrder);
-                ids.forEach(id => {
-                    const dish = vkusnoMenu.find(d => d.id === id);
-                    if (dish && !selectedDishes.some(d => d.id === id)) {
-                        selectedDishes.push(dish);
-                        const menuBtn = document.querySelector(`.menu-btn[data-id="${id}"]`);
-                        if (menuBtn) menuBtn.classList.add('active');
-                    }
-                });
-                updateTray();
+                addItemsToSelection(ids);
             });
         }
     }
@@ -443,14 +511,14 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1. Обновляем текст на кнопке вверху
         const openBtn = document.getElementById('open-selection-btn');
         if (openBtn) {
-            openBtn.innerHTML = `📋 Что выбрали сегодня (${selectedDishes.length})`;
+            openBtn.innerHTML = `📋 Что выбрали сегодня: список и рекомендации (${selectedDishes.length})`;
         }
 
         // 2. Формируем список блюд с кнопками удаления
         const selectionList = document.getElementById('selection-list');
         if (selectionList) {
             if (selectedDishes.length === 0) {
-                selectionList.innerHTML = '<li style="color: #888; text-align: center; padding: 20px 0;">Список пока пуст. Добавьте блюда из меню.</li>';
+                selectionList.innerHTML = '<li style="color: #888; text-align: center; padding: 10px 0;">Список пока пуст. Добавьте блюда из меню.</li>';
             } else {
                 selectionList.innerHTML = selectedDishes.map(dish => `
                     <li class="selection-item">
@@ -482,39 +550,48 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        // 4. Формируем советы для блока "Добавьте позже"
+        // 4. Формируем рекомендации в 2 столбца: Анализ → Добавьте позже
         const adviceList = document.getElementById('bridge-advice-list');
-        let adviceHtml = '';
+        let adviceRows = [];
 
         const missingProt = Math.max(0, 115 - totalP);
         const missingCarbs = Math.max(0, 291 - totalC);
 
         if (missingProt > 20) {
-            adviceHtml += `<div class="advice-row"><span class="advice-condition">Белка мало:</span><span class="advice-action">🥩 Рыба, яйца, творог, бобовые</span></div>`;
+            adviceRows.push(['Белка мало', 'Рыба, яйца, творог, бобовые']);
         } else if (totalProteinServings > 0 && junkCount === 0) {
-            adviceHtml += `<div class="advice-row"><span class="advice-condition">Белок однообразный:</span><span class="advice-action">🫘 Добавьте бобовые или рыбу</span></div>`;
+            adviceRows.push(['Белок однообразный', 'Бобовые или рыба']);
         }
 
         if (missingCarbs > 50) {
-            adviceHtml += `<div class="advice-row"><span class="advice-condition">Углеводов мало:</span><span class="advice-action">🌾 Гречка, овсянка, хлеб</span></div>`;
+            adviceRows.push(['Углеводов мало', 'Гречка, овсянка, хлеб']);
         } else if (totalC > 200) {
-            adviceHtml += `<div class="advice-row"><span class="advice-condition">Углеводов много:</span><span class="advice-action">🥦 Овощи вместо гарнира</span></div>`;
+            adviceRows.push(['Углеводов много', 'Овощи вместо гарнира']);
         }
 
         if (totalF < 40) {
-            adviceHtml += `<div class="advice-row"><span class="advice-condition">Жиров мало:</span><span class="advice-action">🧈 Растительное масло, авокадо</span></div>`;
+            adviceRows.push(['Жиров мало', 'Растительное масло, авокадо']);
         } else {
-            adviceHtml += `<div class="advice-row"><span class="advice-condition">Жиров достаточно:</span><span class="advice-action">🚫 Избегайте жирной пищи</span></div>`;
+            adviceRows.push(['Жиров достаточно', 'Избегайте жирной пищи']);
         }
 
         if (junkCount >= 1) {
-            adviceHtml += `<div class="advice-row"><span class="advice-condition">Сладкий десерт/напиток:</span><span class="advice-action">💧 Вода или чай без сахара</span></div>`;
-        }
-        if (selectedDishes.some(d => d.groups && d.groups.includes('sauce'))) {
-            adviceHtml += `<div class="advice-row"><span class="advice-condition">Много соуса:</span><span class="advice-action">🥒 Свежие овощи и зелень</span></div>`;
+            adviceRows.push(['Сладкий десерт / напиток', 'Вода или чай без сахара']);
         }
 
-        adviceHtml += `<div class="advice-row"><span class="advice-condition">Всегда:</span><span class="advice-action">🥗 Овощной салат и фрукты</span></div>`;
+        if (selectedDishes.some(d => d.groups && d.groups.includes('sauce'))) {
+            adviceRows.push(['Много соуса', 'Свежие овощи и зелень']);
+        }
+
+        adviceRows.push(['Всегда', 'Овощной салат и фрукты']);
+
+        const adviceHtml = adviceRows.map(([cond, act]) => `
+            <div class="advice-row">
+                <span class="advice-condition">${cond}</span>
+                <span class="advice-arrow">→</span>
+                <span class="advice-action">${act}</span>
+            </div>
+        `).join('');
 
         if (adviceList) adviceList.innerHTML = adviceHtml;
 

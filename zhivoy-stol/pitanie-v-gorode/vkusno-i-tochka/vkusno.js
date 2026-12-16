@@ -2,35 +2,65 @@ document.addEventListener('DOMContentLoaded', () => {
     let isPro = localStorage.getItem('app_isPro') === 'true';
     updateProUI(isPro);
 
-    // Словарь для эмодзи групп
     const FOOD_GROUPS = {
         veg: '🥦', fruit: '🍎', grain: '🌾', protein: '🍗', dairy: '🥛',
         fat: '🧈', drink: '💧', sauce: '🥫', sweet: '🍬', ready: '🍱'
     };
 
-    // Проверка, загрузилась ли база данных
     if (!window.App || !App.DB || !App.DB.Places || !App.DB.Places.vkusno) {
         console.error("Ошибка: База данных App.DB не загружена.");
         return;
     }
 
+    const DEFAULT_NORMS = {
+        kcal: 2300,
+        prot: 115,
+        fat: 77,
+        carbs: 288,
+        vegPortions: 4,
+        protMin: 80, protMax: 150,
+        fatMin: 55, fatMax: 92,
+        carbMin: 200, carbMax: 360,
+        source: 'default'
+    };
+
+    // Читаем индивидуальные нормы (если пользователь считал в bju-calc.html)
+    let NORMS = { ...DEFAULT_NORMS };
+    try {
+        const saved = JSON.parse(localStorage.getItem('vkusno_individual_norms') || 'null');
+        if (saved && saved.prot && saved.fat && saved.carbs) {
+            NORMS = {
+                ...DEFAULT_NORMS,
+                prot: Math.round(saved.prot),
+                fat: Math.round(saved.fat),
+                carbs: Math.round(saved.carbs),
+                kcal: Math.round(saved.kcal) || DEFAULT_NORMS.kcal,
+                protMin: Math.round(saved.prot * 0.7),
+                protMax: Math.round(saved.prot * 1.3),
+                fatMin: Math.round(saved.fat * 0.7),
+                fatMax: Math.round(saved.fat * 1.2),
+                carbMin: Math.round(saved.carbs * 0.7),
+                carbMax: Math.round(saved.carbs * 1.25),
+                source: 'individual'
+            };
+        }
+    } catch (e) {
+        console.warn('Не удалось прочитать индивидуальные нормы:', e);
+    }
+
     const vkusnoMenu = App.DB.Places.vkusno.menu;
     let selectedDishes = [];
 
-    // Округление до 1 знака после запятой (для БЖУ)
     const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10;
 
     // ==========================================
-    // ЧАСТЫЕ ЗАКАЗЫ (localStorage)
+    // ЧАСТЫЕ ЗАКАЗЫ
     // ==========================================
     const FREQ_KEY = 'vkusno_frequent_orders';
 
     function getFrequentOrders() {
-        try {
-            return JSON.parse(localStorage.getItem(FREQ_KEY) || '{}');
-        } catch (e) {
-            return {};
-        }
+        try { return JSON.parse(localStorage.getItem(FREQ_KEY) || '{}'); }
+        catch (e) { return {}; }
     }
 
     function saveFrequentOrders(data) {
@@ -45,9 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!ids || ids.length === 0) return 0;
         const store = getFrequentOrders();
         const sig = selectionSignature(ids);
-        if (!store[sig]) {
-            store[sig] = { ids: [...ids].sort(), count: 0 };
-        }
+        if (!store[sig]) store[sig] = { ids: [...ids].sort(), count: 0 };
         store[sig].count += 1;
         store[sig].last = Date.now();
         saveFrequentOrders(store);
@@ -59,20 +87,14 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const encoded = window.location.hash.split('#profile=')[1];
             const decoded = JSON.parse(decodeURIComponent(escape(atob(encoded))));
-
             if (decoded.dishes && Array.isArray(decoded.dishes)) {
                 decoded.dishes.forEach(id => {
                     const dish = vkusnoMenu.find(d => d.id === id);
-                    if (dish && !selectedDishes.some(d => d.id === id)) {
-                        selectedDishes.push(dish);
-                    }
+                    if (dish && !selectedDishes.some(d => d.id === id)) selectedDishes.push(dish);
                 });
             }
-            try {
-                history.replaceState(null, '', window.location.pathname + window.location.search);
-            } catch (e) {
-                // На file:// replaceState может быть запрещён — не критично
-            }
+            try { history.replaceState(null, '', window.location.pathname + window.location.search); }
+            catch (e) { /* file:// — не критично */ }
         } catch (e) {
             console.error("Ошибка чтения профиля из ссылки:", e);
         }
@@ -81,7 +103,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // 1. ОТРИСОВКА МЕНЮ
     // ==========================================
-    // 1. Заполняем поиск
     const datalist = document.getElementById('food-list');
     if (datalist) {
         vkusnoMenu.forEach(dish => {
@@ -91,15 +112,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Обработка выбора из поиска
     const searchInput = document.getElementById('food-search');
     if (searchInput) {
         searchInput.addEventListener('change', (e) => {
             const selectedName = e.target.value;
             const dish = vkusnoMenu.find(d => d.name === selectedName);
             if (dish) {
-                const isAlreadySelected = selectedDishes.some(d => d.id === dish.id);
-                if (!isAlreadySelected) {
+                if (!selectedDishes.some(d => d.id === dish.id)) {
                     selectedDishes.push(dish);
                     updateTray();
                     const menuBtn = document.querySelector(`.menu-btn[data-id="${dish.id}"]`);
@@ -113,36 +132,28 @@ document.addEventListener('DOMContentLoaded', () => {
     // 2. Пресеты с раскрывающимися вариантами
     const presets = [
         {
-            id: 'filling',
-            name: '🍔 Сытный обед',
-            variants: [
+            id: 'filling', name: '🍔 Сытный обед', variants: [
                 { name: 'Классика: бургер + картофель + кола', items: ['v_big_hit', 'v_fries_m', 'v_cola'] },
                 { name: 'Без колы: бургер + картофель', items: ['v_big_hit', 'v_fries_m'] },
                 { name: 'Бургер + салат', items: ['v_big_hit', 'v_salad_caesar'] }
             ]
         },
         {
-            id: 'snack',
-            name: '🍗 Перекус',
-            variants: [
+            id: 'snack', name: '🍗 Перекус', variants: [
                 { name: 'Наггетсы + картофель', items: ['v_nuggets_6', 'v_fries_s'] },
                 { name: 'Только наггетсы', items: ['v_nuggets_6'] },
                 { name: 'Картофель + салат', items: ['v_fries_s', 'v_salad_caesar'] }
             ]
         },
         {
-            id: 'morning',
-            name: '🍳 Утренний',
-            variants: [
+            id: 'morning', name: '🍳 Утренний', variants: [
                 { name: 'Маффин + капучино', items: ['v_muffin_egg_cheese', 'v_cappuccino'] },
                 { name: 'Только маффин', items: ['v_muffin_egg_cheese'] },
                 { name: 'Маффин + сок', items: ['v_muffin_egg_cheese', 'v_juice_apple'] }
             ]
         },
         {
-            id: 'light',
-            name: '🥗 Легкий',
-            variants: [
+            id: 'light', name: '🥗 Легкий', variants: [
                 { name: 'Салат + яблочный сок', items: ['v_salad_caesar', 'v_juice_apple'] },
                 { name: 'Только салат', items: ['v_salad_caesar'] },
                 { name: 'Салат + капучино', items: ['v_salad_caesar', 'v_cappuccino'] }
@@ -168,8 +179,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderPresetVariants(preset, triggerBtn) {
         if (!variantsPanel) return;
-
-        // Если этот же сценарий уже открыт — закрываем
         if (openPresetId === preset.id) {
             variantsPanel.style.display = 'none';
             variantsPanel.innerHTML = '';
@@ -177,15 +186,9 @@ document.addEventListener('DOMContentLoaded', () => {
             openPresetId = null;
             return;
         }
-
-        // Сбрасываем подсветку у остальных кнопок
-        if (presetsRow) {
-            presetsRow.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('open'));
-        }
-
+        if (presetsRow) presetsRow.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('open'));
         openPresetId = preset.id;
         if (triggerBtn) triggerBtn.classList.add('open');
-
         variantsPanel.innerHTML = '';
         preset.variants.forEach(variant => {
             const vBtn = document.createElement('button');
@@ -221,10 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const savedOrder = localStorage.getItem('last_app_order');
         if (savedOrder) {
             lastOrderBtn.style.display = 'block';
-            lastOrderBtn.addEventListener('click', () => {
-                const ids = JSON.parse(savedOrder);
-                addItemsToSelection(ids);
-            });
+            lastOrderBtn.addEventListener('click', () => addItemsToSelection(JSON.parse(savedOrder)));
         }
     }
 
@@ -234,24 +234,18 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.className = 'menu-btn';
         btn.dataset.id = dish.id;
 
-        // Эмодзи групп
         const groups = dish.groups || [];
         const groupEmojis = groups.map(g => FOOD_GROUPS[g] || '🍽️').join('');
-
-        // Проверяем, есть ли данные для этого блюда
         const hasDetails = window.App && App.MENU_DETAILS && App.MENU_DETAILS[dish.id];
 
         let dropHtml = '';
         let infoBtnHtml = '';
-
-        // Если данные есть, добавляем каплю и кнопку "i"
         if (hasDetails) {
             const detail = App.MENU_DETAILS[dish.id];
             dropHtml = `<span class="clean-label-drop drop-${detail.clean_label}" title="Чистота состава"></span>`;
             infoBtnHtml = `<span class="info-btn" data-id="${dish.id}" title="Подробнее о составе">i</span>`;
         }
 
-        // Собираем кнопку (вставляем эмодзи, название, каплю и кнопку "i")
         btn.innerHTML = `
             <span>${groupEmojis} ${dish.name}</span> 
             <div style="display:flex; align-items:center; gap:5px;">
@@ -260,37 +254,28 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `;
 
-        // Навешиваем клик на кнопку информации
         const infoBtn = btn.querySelector('.info-btn');
         if (infoBtn) {
             infoBtn.addEventListener('click', (e) => {
-                e.stopPropagation(); // Останавливаем клик, чтобы блюдо не добавилось на поднос
+                e.stopPropagation();
                 openDishModal(dish.id, dish.name);
             });
         }
 
-        // Клик по самой карточке (добавляет блюдо на поднос)
         btn.addEventListener('click', () => toggleDish(dish, btn));
-
         const catContainer = document.getElementById(`cat-${dish.category}`);
-        if (catContainer) {
-            catContainer.appendChild(btn);
-        }
+        if (catContainer) catContainer.appendChild(btn);
     });
 
-    // Отмечаем восстановленные из ссылки блюда активными
     selectedDishes.forEach(dish => {
         const btn = document.querySelector(`.menu-btn[data-id="${dish.id}"]`);
         if (btn) btn.classList.add('active');
     });
 
-    // Если выбор восстановлен из ссылки — сразу пересчитываем поднос
-    if (selectedDishes.length > 0) {
-        updateTray();
-    }
+    if (selectedDishes.length > 0) updateTray();
 
     // ==========================================
-    // ЧАСТЫЕ ЗАКАЗЫ: применение и отрисовка
+    // ЧАСТЫЕ ЗАКАЗЫ
     // ==========================================
     function applySelection(ids, clearFirst = true) {
         if (clearFirst) {
@@ -312,23 +297,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const row = document.getElementById('frequent-row');
         const container = document.getElementById('frequent-container');
         if (!row || !container) return;
-
         const store = getFrequentOrders();
-        const items = Object.values(store)
-            .filter(item => item.count > 3)
-            .sort((a, b) => b.count - a.count);
-
+        const items = Object.values(store).filter(item => item.count > 3).sort((a, b) => b.count - a.count);
         row.innerHTML = '';
-        if (items.length === 0) {
-            container.style.display = 'none';
-            return;
-        }
-
+        if (items.length === 0) { container.style.display = 'none'; return; }
         container.style.display = 'block';
         items.forEach(item => {
             const btn = document.createElement('button');
             btn.className = 'preset-btn frequent-preset';
-
             const names = item.ids.map(id => {
                 const dish = vkusnoMenu.find(d => d.id === id);
                 return dish ? dish.name : id;
@@ -336,10 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const shortNames = names.slice(0, 2).join(' + ') + (names.length > 2 ? ` + ещё ${names.length - 2}` : '');
             btn.innerText = `⭐ ${shortNames} (×${item.count})`;
             btn.title = names.join(' + ');
-
-            btn.addEventListener('click', () => {
-                applySelection(item.ids, true);
-            });
+            btn.addEventListener('click', () => applySelection(item.ids, true));
             row.appendChild(btn);
         });
     }
@@ -347,7 +320,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderFrequentOrders();
 
     // ==========================================
-    // 2. ЛОГИКА ВЫБОРА БЛЮД
+    // 2. ЛОГИКА ВЫБОРА
     // ==========================================
     function toggleDish(dish, btn) {
         const index = selectedDishes.findIndex(d => d.id === dish.id);
@@ -361,12 +334,25 @@ document.addEventListener('DOMContentLoaded', () => {
         updateTray();
     }
 
+    function clearAllSelection() {
+        selectedDishes = [];
+        document.querySelectorAll('.menu-btn.active').forEach(b => b.classList.remove('active'));
+        if (variantsPanel) { variantsPanel.style.display = 'none'; variantsPanel.innerHTML = ''; }
+        if (presetsRow) presetsRow.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('open'));
+        openPresetId = null;
+        updateTray();
+    }
+
+    // Кнопки «Отменить все»
+    const clearTop = document.getElementById('clear-all-btn-top');
+    const clearLeft = document.getElementById('clear-all-btn-left');
+    if (clearTop) clearTop.addEventListener('click', clearAllSelection);
+    if (clearLeft) clearLeft.addEventListener('click', clearAllSelection);
+
     // ==========================================
-    // 3. ОБНОВЛЕНИЕ ПОДНОСА, БЖУ И МОСТА
+    // 3. ОБНОВЛЕНИЕ ПОДНОСА, БЖУ И РЕКОМЕНДАЦИЙ
     // ==========================================
     function updateTray() {
-        const trayTip = document.getElementById('smart-tip');
-
         let totalKcal = 0, totalP = 0, totalF = 0, totalC = 0;
         let totalProteinServings = 0;
         let junkCount = 0;
@@ -379,20 +365,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 totalF += dish.macros.f;
                 totalC += dish.macros.c;
             }
-            if (dish.servings && dish.servings.veggies) {
-                totalVeggiePortions += dish.servings.veggies;
-            } else if (dish.green > 0) {
-                totalVeggiePortions += 0.2;
-            }
+            if (dish.servings && dish.servings.veggies) totalVeggiePortions += dish.servings.veggies;
+            else if (dish.green > 0) totalVeggiePortions += 0.2;
             if (dish.servings && dish.servings.protein) totalProteinServings += dish.servings.protein;
             if (dish.junk) junkCount++;
         });
 
-        // --- 3.1. РАСЧЕТ ПРОЦЕНТОВ ЗАПОЛНЕНИЯ ---
-        const targetProt = 115, targetCarbs = 291, targetVegPortions = 4;
-        const fillVeg = Math.min((totalVeggiePortions / targetVegPortions) * 100, 100);
-        const fillProt = Math.min((totalP / targetProt) * 100, 100);
-        const fillCarbs = Math.min((totalC / targetCarbs) * 100, 100);
+        // Проценты заполнения подноса
+        const fillVeg = Math.min((totalVeggiePortions / NORMS.vegPortions) * 100, 100);
+        const fillProt = Math.min((totalP / NORMS.prot) * 100, 100);
+        const fillCarbs = Math.min((totalC / NORMS.carbs) * 100, 100);
 
         const trayEl = document.getElementById('tray-circle');
         if (trayEl) {
@@ -401,20 +383,15 @@ document.addEventListener('DOMContentLoaded', () => {
             trayEl.style.setProperty('--fill-carbs', round1(fillCarbs) + '%');
         }
 
-        // --- 3.2. ОТРИСОВКА ЭМОДЗИ ---
+        // Эмодзи
         const vegContainer = document.getElementById('tray-veg');
         const proteinContainer = document.getElementById('tray-protein');
         const carbsContainer = document.getElementById('tray-carbs');
-
         if (vegContainer && proteinContainer && carbsContainer) {
             vegContainer.innerHTML = '';
             proteinContainer.innerHTML = '';
             carbsContainer.innerHTML = '';
-
-            let groupsInVeg = new Set();
-            let groupsInProtein = new Set();
-            let groupsInCarbs = new Set();
-
+            const groupsInVeg = new Set(), groupsInProtein = new Set(), groupsInCarbs = new Set();
             selectedDishes.forEach(dish => {
                 const groups = dish.groups || [];
                 groups.forEach(g => {
@@ -425,96 +402,107 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 if (groups.includes('sauce')) groupsInProtein.add(FOOD_GROUPS['sauce']);
             });
-
-            groupsInVeg.forEach(emoji => vegContainer.innerHTML += `<span>${emoji}</span>`);
-            groupsInProtein.forEach(emoji => proteinContainer.innerHTML += `<span>${emoji}</span>`);
-            groupsInCarbs.forEach(emoji => carbsContainer.innerHTML += `<span>${emoji}</span>`);
+            groupsInVeg.forEach(e => vegContainer.innerHTML += `<span>${e}</span>`);
+            groupsInProtein.forEach(e => proteinContainer.innerHTML += `<span>${e}</span>`);
+            groupsInCarbs.forEach(e => carbsContainer.innerHTML += `<span>${e}</span>`);
         }
 
-        // --- 3.3. ВИЗУАЛИЗАЦИЯ ЖИРОВ ---
-        const fatsIndicator = document.getElementById('fats-indicator');
-        const fatsStatusText = document.getElementById('fats-status-text');
-        const fatsBarFill = document.getElementById('fats-bar-fill');
+        const pR = round1(totalP), fR = round1(totalF), cR = round1(totalC), kcalR = round1(totalKcal);
 
-        if (fatsIndicator && selectedDishes.length > 0) {
-            fatsIndicator.style.display = 'block';
-            const targetFat = 75;
-            const fatPercent = Math.min((totalF / targetFat) * 100, 100);
-
-            fatsBarFill.style.width = round1(fatPercent) + '%';
-
-            if (totalF < 40) {
-                fatsStatusText.innerHTML = 'Жиров мало';
-                fatsStatusText.style.color = '#607260';
-                fatsBarFill.style.backgroundColor = '#9e9e9e';
-            } else if (totalF >= 40 && totalF <= 85) {
-                fatsStatusText.innerHTML = 'Жиры в норме';
-                fatsStatusText.style.color = '#2e7d32';
-                fatsBarFill.style.backgroundColor = '#4caf50';
-            } else {
-                fatsStatusText.innerHTML = 'Жиров много';
-                fatsStatusText.style.color = '#d84315';
-                fatsBarFill.style.backgroundColor = '#f44336';
-            }
-        } else if (fatsIndicator) {
-            fatsIndicator.style.display = 'none';
+        // Шкалы
+        function updateMacroIndicator(indId, statusId, fillId, value, norm, min, max, label) {
+            const ind = document.getElementById(indId);
+            const statusEl = document.getElementById(statusId);
+            const fillEl = document.getElementById(fillId);
+            if (!ind) return;
+            if (selectedDishes.length === 0) { ind.style.display = 'none'; return; }
+            ind.style.display = 'block';
+            const percent = Math.min((value / norm) * 100, 100);
+            if (fillEl) fillEl.style.width = round1(percent) + '%';
+            if (!statusEl) return;
+            let text, color, barColor;
+            if (value < min) { text = `${label}: ${value} г — мало`; color = '#607260'; barColor = '#9e9e9e'; }
+            else if (value <= max) { text = `${label}: ${value} г — норма`; color = '#2e7d32'; barColor = '#4caf50'; }
+            else { text = `${label}: ${value} г — много`; color = '#d84315'; barColor = '#f44336'; }
+            statusEl.innerHTML = text;
+            statusEl.style.color = color;
+            if (fillEl) fillEl.style.backgroundColor = barColor;
         }
 
-        // --- 3.4. РАСЧЕТ БЖУ (с округлением до 1 знака) ---
-        const pR = round1(totalP);
-        const fR = round1(totalF);
-        const cR = round1(totalC);
-        const kcalR = round1(totalKcal);
+        updateMacroIndicator('prot-indicator', 'prot-status-text', 'prot-bar-fill', pR, NORMS.prot, NORMS.protMin, NORMS.protMax, 'Белки');
+        updateMacroIndicator('fats-indicator', 'fats-status-text', 'fats-bar-fill', fR, NORMS.fat, NORMS.fatMin, NORMS.fatMax, 'Жиры');
+        updateMacroIndicator('carb-indicator', 'carb-status-text', 'carb-bar-fill', cR, NORMS.carbs, NORMS.carbMin, NORMS.carbMax, 'Углеводы');
 
-        let ratioText = "0 : 0 : 0";
-        if (pR > 0) {
-            ratioText = `1 : ${(fR / pR).toFixed(1)} : ${(cR / pR).toFixed(1)}`;
-        } else if (fR > 0) {
-            ratioText = `0 : 1 : ${(cR / fR).toFixed(1)}`;
-        } else if (cR > 0) {
-            ratioText = `0 : 0 : 1`;
+        // Обновляем подписи норм на шкалах
+        const protNormLabel = document.getElementById('prot-norm-label');
+        const fatNormLabel = document.getElementById('fat-norm-label');
+        const carbNormLabel = document.getElementById('carb-norm-label');
+        if (protNormLabel) protNormLabel.textContent = `Норма: ${NORMS.prot} г`;
+        if (fatNormLabel) fatNormLabel.textContent = `Норма: ${NORMS.fat} г`;
+        if (carbNormLabel) carbNormLabel.textContent = `Норма: ${NORMS.carbs} г`;
+
+        // БЖУ по калориям
+        const pKcal = pR * 4, fKcal = fR * 9, cKcal = cR * 4;
+        const macroKcal = pKcal + fKcal + cKcal;
+        let pctP = 0, pctF = 0, pctC = 0;
+        if (macroKcal > 0) {
+            pctP = Math.round((pKcal / macroKcal) * 100);
+            pctF = Math.round((fKcal / macroKcal) * 100);
+            pctC = Math.max(0, 100 - pctP - pctF);
         }
+        const ratioText = macroKcal > 0 ? `${pctP}% : ${pctF}% : ${pctC}%` : '0% : 0% : 0%';
 
         const macrosDisplay = document.getElementById('macros-display');
-        const showMacrosCheckbox = document.getElementById('show-macros');
-        if (showMacrosCheckbox) showMacrosCheckbox.onchange = updateTray;
-
-        if (showMacrosCheckbox && showMacrosCheckbox.checked && macrosDisplay) {
-            macrosDisplay.style.display = 'block';
-            macrosDisplay.innerHTML = `
-                <div class="bju-header">
-                    <span>Итого по чеку:</span>
-                    <span>${kcalR} ккал</span>
-                </div>
-                <div class="bju-macros">
-                    <span>Б: ${pR}г</span>
-                    <span>Ж: ${fR}г</span>
-                    <span>У: ${cR}г</span>
-                </div>
-                <div class="bju-ratio-box">
-                    <div class="ratio-row">
-                        <span>Ваше соотношение:</span>
-                        <span class="ratio-value">${ratioText}</span>
+        if (macrosDisplay) {
+            if (selectedDishes.length === 0) {
+                macrosDisplay.style.display = 'none';
+            } else {
+                macrosDisplay.style.display = 'block';
+                macrosDisplay.innerHTML = `
+                    <div class="bju-header">
+                        <span>Итого по чеку:</span>
+                        <span>${kcalR} ккал</span>
                     </div>
-                    <div class="ratio-row">
-                        <span>Норма:</span>
-                        <span class="ratio-value normal-ratio">1 : 1 : 4</span>
+                    <div class="bju-macros">
+                        <span>Б: ${pR}г (${pctP}%)</span>
+                        <span>Ж: ${fR}г (${pctF}%)</span>
+                        <span>У: ${cR}г (${pctC}%)</span>
                     </div>
-                </div>
-            `;
-        } else if (macrosDisplay) {
-            macrosDisplay.style.display = 'none';
+                    <div class="bju-ratio-box">
+                        <div class="ratio-row">
+                            <span>Ваше соотношение (по калориям):</span>
+                            <span class="ratio-value">${ratioText}</span>
+                        </div>
+                        <div class="ratio-row">
+                            <span>Норма (по калориям):</span>
+                            <span class="ratio-value normal-ratio">20% : 30% : 50%</span>
+                        </div>
+                    </div>
+                `;
+            }
         }
 
-        // === ОБНОВЛЕНИЕ КНОПКИ И СПИСКА ВЫБОРА ===
+        // Обновляем блок «Современная норма БЖУ» под индивидуальные нормы
+        const normBox = document.getElementById('bju-norm-box');
+        const normByWeight = document.getElementById('norm-by-weight');
+        const normNote = document.getElementById('norm-note');
+        if (normBox && normByWeight && normNote) {
+            const ratioW = `1 : ${(NORMS.fat / NORMS.prot).toFixed(1)} : ${(NORMS.carbs / NORMS.prot).toFixed(1)}`;
+            normByWeight.innerHTML = `По весу: <b>${ratioW}</b> (${NORMS.prot} г / ${NORMS.fat} г / ${NORMS.carbs} г)`;
+            if (NORMS.source === 'individual') {
+                normBox.classList.add('individual');
+                normNote.innerHTML = `Нормы пересчитаны индивидуально (${NORMS.kcal} ккал). <a href="bju-calc.html" class="bju-link">Изменить</a>`;
+            } else {
+                normBox.classList.remove('individual');
+                normNote.innerHTML = `Расчёт выполнен для усреднённой калорийности 2300 ккал. Индивидуальная оценка — <a href="bju-calc.html" class="bju-link">по ссылке*</a>`;
+            }
+        }
 
-        // 1. Обновляем текст на кнопке вверху
+        // Кнопка выбора
         const openBtn = document.getElementById('open-selection-btn');
-        if (openBtn) {
-            openBtn.innerHTML = `📋 Что выбрали сегодня: список и рекомендации (${selectedDishes.length})`;
-        }
+        if (openBtn) openBtn.innerHTML = `Ваш выбор (можно сохранить) и рекомендации (${selectedDishes.length})`;
 
-        // 2. Формируем список блюд с кнопками удаления
+        // Список выбранных блюд
         const selectionList = document.getElementById('selection-list');
         if (selectionList) {
             if (selectedDishes.length === 0) {
@@ -529,60 +517,34 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // 3. Добавляем обработчики на кнопки удаления
         document.querySelectorAll('.remove-item-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const idToRemove = btn.dataset.id;
-
-                // Удаляем из массива
                 const index = selectedDishes.findIndex(d => d.id === idToRemove);
-                if (index !== -1) {
-                    selectedDishes.splice(index, 1);
-                }
-
-                // Убираем подсветку с кнопки в меню
+                if (index !== -1) selectedDishes.splice(index, 1);
                 const menuBtn = document.querySelector(`.menu-btn[data-id="${idToRemove}"]`);
                 if (menuBtn) menuBtn.classList.remove('active');
-
-                // Перерисовываем всё
                 updateTray();
             });
         });
 
-        // 4. Формируем рекомендации в 2 столбца: Анализ → Добавьте позже
+        // Рекомендации
         const adviceList = document.getElementById('bridge-advice-list');
         let adviceRows = [];
 
-        const missingProt = Math.max(0, 115 - totalP);
-        const missingCarbs = Math.max(0, 291 - totalC);
+        if (pR < NORMS.protMin) adviceRows.push(['Белка мало', 'Рыба, яйца, творог, бобовые']);
+        else if (pR > NORMS.protMax) adviceRows.push(['Белка много', 'Выбирайте овощи и зелень']);
 
-        if (missingProt > 20) {
-            adviceRows.push(['Белка мало', 'Рыба, яйца, творог, бобовые']);
-        } else if (totalProteinServings > 0 && junkCount === 0) {
-            adviceRows.push(['Белок однообразный', 'Бобовые или рыба']);
-        }
+        if (cR < NORMS.carbMin) adviceRows.push(['Углеводов мало', 'Гречка, овсянка, хлеб']);
+        else if (cR > NORMS.carbMax) adviceRows.push(['Углеводов много', 'Овощи вместо гарнира']);
 
-        if (missingCarbs > 50) {
-            adviceRows.push(['Углеводов мало', 'Гречка, овсянка, хлеб']);
-        } else if (totalC > 200) {
-            adviceRows.push(['Углеводов много', 'Овощи вместо гарнира']);
-        }
+        if (fR < NORMS.fatMin) adviceRows.push(['Жиров мало', 'Растительное масло, орехи, авокадо']);
+        else if (fR > NORMS.fatMax) adviceRows.push(['Жиров много', 'Избегайте жирной пищи']);
+        else adviceRows.push(['Жиров достаточно', 'Избегайте жирной пищи']);
 
-        if (totalF < 40) {
-            adviceRows.push(['Жиров мало', 'Растительное масло, авокадо']);
-        } else {
-            adviceRows.push(['Жиров достаточно', 'Избегайте жирной пищи']);
-        }
-
-        if (junkCount >= 1) {
-            adviceRows.push(['Сладкий десерт / напиток', 'Вода или чай без сахара']);
-        }
-
-        if (selectedDishes.some(d => d.groups && d.groups.includes('sauce'))) {
-            adviceRows.push(['Много соуса', 'Свежие овощи и зелень']);
-        }
-
+        if (junkCount >= 1) adviceRows.push(['Сладкий десерт / напиток', 'Вода или чай без сахара']);
+        if (selectedDishes.some(d => d.groups && d.groups.includes('sauce'))) adviceRows.push(['Много соуса', 'Свежие овощи и зелень']);
         adviceRows.push(['Всегда', 'Овощной салат и фрукты']);
 
         const adviceHtml = adviceRows.map(([cond, act]) => `
@@ -592,7 +554,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="advice-action">${act}</span>
             </div>
         `).join('');
-
         if (adviceList) adviceList.innerHTML = adviceHtml;
 
         const greenScore = Math.round(totalVeggiePortions * 20);
@@ -600,7 +561,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================
-    // 4. ЛОГИКА PRO
+    // 4. PRO
     // ==========================================
     window.App = window.App || {};
     App.buyPro = function () {
@@ -638,24 +599,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const tracker = document.getElementById('week-tracker');
         const advice = document.getElementById('home-advice');
         if (!tracker || !advice) return;
-
         let daysCount = Object.keys(history).length;
         let totalGreen = 0;
-
         tracker.innerHTML = `<h4>Вы посетили ресторан ${daysCount} раз(а) за неделю.</h4>`;
-
         for (let date in history) {
             totalGreen += (history[date].green || 0);
             tracker.innerHTML += `<div class="day-record">📅 ${date}: ${history[date].green > 20 ? '🟢' : '🔴'} (Блюд: ${history[date].dishes.length})</div>`;
         }
-
         if (daysCount > 0) {
             const avgGreen = Math.round(totalGreen / daysCount);
-            if (avgGreen < 20) {
-                advice.innerHTML = `<b>💡 Совет:</b> В среднем за визит вы не добираете овощи. В следующий раз обязательно берите морковные палочки.`;
-            } else {
-                advice.innerHTML = `<b>💡 Совет:</b> Вы отлично балансируете фастфуд!`;
-            }
+            advice.innerHTML = avgGreen < 20
+                ? `<b>💡 Совет:</b> В среднем за визит вы не добираете овощи. В следующий раз обязательно берите морковные палочки.`
+                : `<b>💡 Совет:</b> Вы отлично балансируете фастфуд!`;
         }
     }
 
@@ -665,10 +620,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function openDishModal(dishId, dishName) {
         const details = window.App && App.MENU_DETAILS ? App.MENU_DETAILS[dishId] : null;
         const modal = document.getElementById('dish-modal');
-
         if (!modal) return;
-
-        // Заполняем данные
         document.getElementById('modal-dish-name').textContent = dishName;
 
         const meta = document.getElementById('modal-dish-meta');
@@ -678,42 +630,26 @@ document.addEventListener('DOMContentLoaded', () => {
         const additSection = document.getElementById('modal-additives-section');
 
         if (details) {
-            // 1. Вес и Чистота
-            let cleanLabelText = 'Натуральный состав';
-            let cleanColor = 'drop-green';
+            let cleanLabelText = 'Натуральный состав', cleanColor = 'drop-green';
             if (details.clean_label === 'yellow') { cleanLabelText = 'Стандартные добавки'; cleanColor = 'drop-yellow'; }
             if (details.clean_label === 'grey') { cleanLabelText = 'Есть синтетические компоненты'; cleanColor = 'drop-grey'; }
-
             meta.innerHTML = `<b>Вес:</b> ${details.weight || '—'} г`;
             document.getElementById('modal-clean-label').innerHTML = `
                 <div class="clean-label-badge">
                     <span class="clean-label-drop ${cleanColor}"></span>
                     ${cleanLabelText}
-                </div>
-            `;
-
-            // 2. Ингредиенты
+                </div>`;
             compSection.style.display = 'block';
             document.getElementById('modal-dish-composition').textContent = details.composition || 'Состав не указан.';
-
-            // 3. Аллергены
             if (details.allergens && details.allergens.length > 0) {
                 allergSection.style.display = 'block';
                 document.getElementById('modal-dish-allergens').innerHTML = details.allergens.map(a => `<span class="tag-allergen">${a}</span>`).join('');
-            } else {
-                allergSection.style.display = 'none';
-            }
-
-            // 4. Добавки (Е-шки)
+            } else allergSection.style.display = 'none';
             if (details.additives && details.additives.length > 0) {
                 additSection.style.display = 'block';
                 document.getElementById('modal-dish-additives').innerHTML = details.additives.map(a => `<span class="tag-additive">${a}</span>`).join('');
-            } else {
-                additSection.style.display = 'none';
-            }
-
+            } else additSection.style.display = 'none';
         } else {
-            // Если данных нет
             meta.innerHTML = '';
             cleanSection.style.display = 'none';
             compSection.style.display = 'block';
@@ -722,17 +658,10 @@ document.addEventListener('DOMContentLoaded', () => {
             additSection.style.display = 'none';
         }
 
-        // Показываем окно
         modal.style.display = 'flex';
-
-        // Обработчик закрытия
         const closeBtn = document.getElementById('close-dish-modal');
         closeBtn.onclick = () => modal.style.display = 'none';
-
-        // Закрытие по клику на фон
-        modal.onclick = (e) => {
-            if (e.target === modal) modal.style.display = 'none';
-        };
+        modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
     }
 
     // ==========================================
@@ -742,23 +671,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const selectionModal = document.getElementById('selection-modal');
     const closeSelectionBtn = document.getElementById('close-selection-modal');
 
-    if (openSelectionBtn && selectionModal) {
-        openSelectionBtn.addEventListener('click', () => {
-            selectionModal.style.display = 'flex';
-        });
-    }
-
-    if (closeSelectionBtn && selectionModal) {
-        closeSelectionBtn.addEventListener('click', () => {
-            selectionModal.style.display = 'none';
-        });
-    }
-
-    if (selectionModal) {
-        selectionModal.addEventListener('click', (e) => {
-            if (e.target === selectionModal) selectionModal.style.display = 'none';
-        });
-    }
+    if (openSelectionBtn && selectionModal) openSelectionBtn.addEventListener('click', () => selectionModal.style.display = 'flex');
+    if (closeSelectionBtn && selectionModal) closeSelectionBtn.addEventListener('click', () => selectionModal.style.display = 'none');
+    if (selectionModal) selectionModal.addEventListener('click', (e) => { if (e.target === selectionModal) selectionModal.style.display = 'none'; });
 
     // ==========================================
     // СОХРАНЕНИЕ ВЫБОРА
@@ -779,28 +694,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 showToast('Сначала выберите блюда!');
                 return;
             }
-
             const ids = selectedDishes.map(d => d.id);
             const saveCount = registerSelectionSave(ids);
             renderFrequentOrders();
-
-            const dataToSave = {
-                dishes: ids
-            };
-
-            const jsonStr = JSON.stringify(dataToSave);
-            const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
-
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify({ dishes: ids }))));
             const baseUrl = window.location.href.split('#')[0];
             const link = baseUrl + '#profile=' + encoded;
-
             navigator.clipboard.writeText(link).then(() => {
-                if (saveCount > 3) {
-                    showToast(`Выбор сохранён (${saveCount} раз) — добавлен в «Частые заказы». Ссылка скопирована.`);
-                } else {
-                    showToast('Выбор сохранён! Ссылка скопирована.');
-                }
-            }).catch(err => {
+                showToast(saveCount > 3
+                    ? `Выбор сохранён (${saveCount} раз) — добавлен в «Частые заказы». Ссылка скопирована.`
+                    : 'Выбор сохранён! Ссылка скопирована.');
+            }).catch(() => {
                 prompt('Скопируйте ссылку для сохранения выбора вручную:', link);
             });
         });

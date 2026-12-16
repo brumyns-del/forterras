@@ -1357,3 +1357,125 @@ details[open] .menu-group-title::after {
         text-align: left;
     }
 }
+/* ============================================================================
+   ДОРАБОТКИ 16.12.2026:
+   - блок нормы БЖУ под кружком,
+   - три шкалы (белки/жиры/углеводы),
+   - подпись нормы на каждой шкале
+   ========================================================================== */
+
+.bju-norm-box {
+    background: #f4f9f0;
+    border: 1px solid #dce4da;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 0 0 15px 0;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: #334236;
+    text-align: center;
+}
+
+.bju-norm-title {
+    font-weight: 700;
+    color: #4a7c59;
+    margin-bottom: 4px;
+}
+
+.bju-norm-line {
+    margin-bottom: 2px;
+}
+
+.bju-norm-note {
+    margin-top: 6px;
+    font-size: 0.72rem;
+    color: #667568;
+}
+
+.bju-link {
+    color: #2e7d32;
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+.bju-link:hover {
+    color: #1b5e20;
+}
+
+.macro-indicators {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.macro-indicator {
+    margin-bottom: 0 !important;
+}
+
+.macro-norm-label {
+    font-size: 0.7rem;
+    color: #888;
+    margin-top: 3px;
+    text-align: right;
+}
+/* ============================================================================
+   ДОРАБОТКИ 16.12.2026 (вторая итерация):
+   - кнопки «Отменить все»,
+   - заголовок меню с кнопкой,
+   - стили для индивидуальных норм
+   ========================================================================== */
+
+.menu-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.menu-panel-header h2 {
+    margin-bottom: 0 !important;
+    border-bottom: none !important;
+    padding-bottom: 0 !important;
+}
+
+.clear-all-inline-btn {
+    background: #fff;
+    border: 1.5px solid #d84315;
+    color: #d84315;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: 0.2s;
+}
+
+.clear-all-inline-btn:hover {
+    background: #d84315;
+    color: #fff;
+}
+
+.quick-clear-btn {
+    border-color: #d84315 !important;
+    color: #d84315 !important;
+    background: #fff !important;
+}
+
+.quick-clear-btn:hover {
+    background: #d84315 !important;
+    color: #fff !important;
+}
+
+/* Если используются индивидуальные нормы — чуть выделяем блок */
+.bju-norm-box.individual {
+    border-color: #4a7c59;
+    background: #eef7ee;
+}
+
+.bju-norm-box.individual .bju-norm-title {
+    color: #2b5e3b;
+}

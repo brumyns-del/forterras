@@ -39,10 +39,15 @@
             <div class="presets-row" id="frequent-row"></div>
         </div>
 
-        <!-- 5. Кнопка вызова окна с выбором (перенесена ниже сценариев) -->
+        <!-- 5. Кнопка вызова окна с выбором -->
         <button id="open-selection-btn" class="quick-btn"
             style="background: #fff; border-style: solid; margin-top: 12px; margin-bottom: 0;">
-            📋 Что выбрали сегодня: список и рекомендации (0)
+            Ваш выбор (можно сохранить) и рекомендации (0)
+        </button>
+
+        <!-- 6. Отменить все (после сценариев) -->
+        <button id="clear-all-btn-top" class="quick-btn quick-clear-btn" style="margin-top: 6px; margin-bottom: 0;">
+            🗑 Отменить все
         </button>
     </div>
 
@@ -62,7 +67,12 @@
         <div class="app-layout">
             <!-- ЛЕВАЯ КОЛОНКА: МЕНЮ С ГРУППАМИ -->
             <div class="menu-panel">
-                <h2>Выберите блюда</h2>
+                <div class="menu-panel-header">
+                    <h2>Выберите блюда</h2>
+                    <button id="clear-all-btn-left" class="clear-all-inline-btn" title="Отменить все выбранные блюда">
+                        🗑 Отменить все
+                    </button>
+                </div>
 
                 <!-- НАЧАЛО БЛОКА ПРОКРУТКИ -->
                 <div class="menu-scroll-area">
@@ -163,30 +173,58 @@
                     <div class="tray-sector pc-carbs" id="tray-carbs"></div>
                 </div>
 
-                <div style="font-size: 0.8rem; color: #555; text-align: center; margin-bottom: 15px;">
+                <div style="font-size: 0.8rem; color: #555; text-align: center; margin-bottom: 12px;">
                     Окраска подноса:<br>
                     <span style="color: #43a047; font-weight: bold;">Зеленый</span> – овощи/фрукты,
                     <span style="color: #f9a825; font-weight: bold;">Желтый</span> – углеводы,
                     <span style="color: #d84315; font-weight: bold;">Красный</span> – белки.
                 </div>
 
-                <!-- Шкала жиров -->
-                <div class="fats-indicator" id="fats-indicator" style="display: none; margin-bottom: 15px;">
-                    <div class="fats-status" id="fats-status-text"></div>
-                    <div class="fats-bar-bg">
-                        <div class="fats-bar-fill" id="fats-bar-fill"></div>
+                <!-- НОРМА БЖУ ПОД КРУЖКОМ -->
+                <div class="bju-norm-box" id="bju-norm-box">
+                    <div class="bju-norm-title">
+                        Современная норма БЖУ <a href="bju-calc.html" class="bju-link">(подробнее)</a>:
                     </div>
-                    <div style="font-size: 0.7rem; color: #888; margin-top: 4px; text-align: right;">Норма: 75 г</div>
+                    <div class="bju-norm-line" id="norm-by-weight">По весу: <b>1 : 0.7 : 2.5</b> (115 г / 77 г / 288 г)
+                    </div>
+                    <div class="bju-norm-line">По калориям: <b>20% : 30% : 50%</b> (стандарт ВОЗ<a href="bju-calc.html"
+                            class="bju-link">*</a>)</div>
+                    <div class="bju-norm-note" id="norm-note">
+                        Расчёт выполнен для усреднённой калорийности 2300 ккал. Индивидуальная оценка — <a
+                            href="bju-calc.html" class="bju-link">по ссылке*</a>
+                    </div>
                 </div>
 
-                <!-- Галочка БЖУ -->
-                <div class="pro-toggle" style="text-align: center; margin-bottom: 15px;">
-                    <label style="cursor: pointer; font-size: 0.85rem; color: #666;">
-                        <input type="checkbox" id="show-macros"> Показать БЖУ (PRO)
-                    </label>
-                    <div id="macros-display"
-                        style="display: none; margin-top: 10px; background: #f0f4f0; padding: 10px; border-radius: 8px; font-size: 0.9rem;">
+                <!-- ШКАЛЫ БЕЛКОВ, ЖИРОВ, УГЛЕВОДОВ -->
+                <div class="macro-indicators">
+                    <div class="fats-indicator macro-indicator" id="prot-indicator" style="display: none;">
+                        <div class="fats-status" id="prot-status-text"></div>
+                        <div class="fats-bar-bg">
+                            <div class="fats-bar-fill" id="prot-bar-fill"></div>
+                        </div>
+                        <div class="macro-norm-label" id="prot-norm-label">Норма: 115 г</div>
                     </div>
+
+                    <div class="fats-indicator macro-indicator" id="fats-indicator" style="display: none;">
+                        <div class="fats-status" id="fats-status-text"></div>
+                        <div class="fats-bar-bg">
+                            <div class="fats-bar-fill" id="fats-bar-fill"></div>
+                        </div>
+                        <div class="macro-norm-label" id="fat-norm-label">Норма: 77 г</div>
+                    </div>
+
+                    <div class="fats-indicator macro-indicator" id="carb-indicator" style="display: none;">
+                        <div class="fats-status" id="carb-status-text"></div>
+                        <div class="fats-bar-bg">
+                            <div class="fats-bar-fill" id="carb-bar-fill"></div>
+                        </div>
+                        <div class="macro-norm-label" id="carb-norm-label">Норма: 288 г</div>
+                    </div>
+                </div>
+
+                <!-- БЖУ (всегда видно при выбранных блюдах) -->
+                <div id="macros-display"
+                    style="display: none; margin-top: 10px; background: #f0f4f0; padding: 10px; border-radius: 8px; font-size: 0.9rem;">
                 </div>
 
                 <div id="smart-tip" class="smart-tip" style="display: none;">Выберите блюда, чтобы получить совет по
@@ -194,11 +232,11 @@
             </div>
         </div>
 
-        <!-- МОДАЛЬНОЕ ОКНО: ЧТО ВЫБРАЛИ СЕГОДНЯ -->
+        <!-- МОДАЛЬНОЕ ОКНО: ВАШ ВЫБОР И РЕКОМЕНДАЦИИ -->
         <div class="modal-overlay" id="selection-modal" style="display: none;">
             <div class="modal-card">
                 <button class="modal-close" id="close-selection-modal">×</button>
-                <h2>📋 Что выбрали сегодня: список и рекомендации</h2>
+                <h2>Ваш выбор (можно сохранить) и рекомендации</h2>
 
                 <ul id="selection-list" class="selection-list">
                     <!-- Сюда JS будет выводить блюда -->
@@ -269,10 +307,9 @@
 
     <!-- Подвал с рекомендациями -->
     <div
-        style="text-align: center; margin-top: 30px; margin-bottom: 20px; font-size: 0.75rem; color: #888; padding: 0 20px;">
-        Даны общие рекомендации для здоровых взрослых. При некоторых заболеваниях и диетах будут отдельные рекомендации
-        и
-        обязательно посоветуйтесь с врачом.
+        style="text-align: center; margin-top: 30px; margin-bottom: 10px; font-size: 0.75rem; color: #888; padding: 0 20px;">
+        Даны общие рекомендации для здоровых взрослых с усреднёнными энерготратами 2300 ккал. При некоторых заболеваниях
+        и диетах будут отдельные рекомендации и обязательно посоветуйтесь с врачом.
     </div>
 
     <div class="brand-disclaimer">

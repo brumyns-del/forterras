@@ -1,273 +1,611 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FORTERRAS — Индивидуальный расчёт БЖУ</title>
-    <link rel="stylesheet" href="vkusno.css">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FORTERRAS — Современные нормы БЖУ и ИМТ</title>
+    <link rel="stylesheet" href="vkusno.css" />
     <style>
-        .calc-wrap {
-            max-width: 700px;
-            margin: 0 auto;
-        }
-
-        .calc-card {
-            background: #fff;
-            border-radius: 16px;
-            padding: 25px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-            border: 1px solid #e2e8e2;
-            margin-bottom: 20px;
-        }
-
-        .calc-intro h2 {
-            color: #4a7c59;
-            margin-bottom: 10px;
-            font-size: 1.3rem;
-        }
-
-        .calc-intro p {
-            font-size: 0.9rem;
-            line-height: 1.55;
-            color: #333;
-            margin-bottom: 8px;
-        }
-
+      .calc-wrap {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      .calc-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8e2;
+        margin-bottom: 20px;
+      }
+      .calc-intro h2 {
+        color: #4a7c59;
+        margin-bottom: 10px;
+        font-size: 1.3rem;
+      }
+      .calc-intro p {
+        font-size: 0.9rem;
+        line-height: 1.55;
+        color: #333;
+        margin-bottom: 8px;
+      }
+      .bmi-cat-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 8px 0 12px 0;
+        padding-left: 18px;
+        font-size: 0.88rem;
+        color: #333;
+      }
+      .bmi-cat-list li {
+        margin: 0;
+        line-height: 1.4;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 15px;
+      }
+      .form-grid .full {
+        grid-column: 1 / -1;
+      }
+      .field label {
+        display: block;
+        font-size: 0.8rem;
+        color: #607260;
+        margin-bottom: 4px;
+        font-weight: 600;
+      }
+      .field input,
+      .field select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1.5px solid #d0e0d0;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-family: inherit;
+        background: #fff;
+        color: #2c3e2b;
+        outline: none;
+        box-sizing: border-box;
+      }
+      .field input:focus,
+      .field select:focus {
+        border-color: #4a7c59;
+      }
+      .goal-buttons {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 5px;
+      }
+      .goal-btn {
+        flex: 1;
+        min-width: 120px;
+        padding: 9px 10px;
+        border-radius: 8px;
+        border: 1.5px solid #d0e0d0;
+        background: #fff;
+        color: #334236;
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+        font-family: inherit;
+        transition: 0.2s;
+      }
+      .goal-btn.active {
+        background: #4a7c59;
+        color: #fff;
+        border-color: #4a7c59;
+      }
+      .calc-btn {
+        width: 100%;
+        margin-top: 15px;
+        padding: 12px;
+        background: #4a7c59;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+        transition: 0.2s;
+      }
+      .calc-btn:hover {
+        background: #3b6347;
+      }
+      .calc-result {
+        display: none;
+        margin-top: 20px;
+        background: #f4f9f0;
+        border: 1px solid #c8dac8;
+        border-radius: 12px;
+        padding: 18px;
+      }
+      .calc-result h3 {
+        color: #2b5e3b;
+        margin-bottom: 12px;
+        font-size: 1.1rem;
+      }
+      .calc-result-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 6px 0;
+        border-bottom: 1px dashed #dce4da;
+        font-size: 0.9rem;
+      }
+      .calc-result-row:last-child {
+        border-bottom: none;
+      }
+      .calc-result-row b {
+        color: #2b5e3b;
+        text-align: right;
+      }
+      .bmi-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+      .bmi-normal {
+        background: #e8f5e9;
+        color: #2e7d32;
+      }
+      .bmi-warn {
+        background: #fff3e0;
+        color: #e65100;
+      }
+      .bmi-danger {
+        background: #ffebee;
+        color: #c62828;
+      }
+      .bmi-low {
+        background: #e3f2fd;
+        color: #1565c0;
+      }
+      .calc-warning {
+        margin-top: 10px;
+        padding: 10px 12px;
+        background: #fff3e0;
+        border-left: 4px solid #ff9800;
+        border-radius: 6px;
+        font-size: 0.82rem;
+        color: #5d4037;
+        line-height: 1.4;
+      }
+      .calc-note {
+        font-size: 0.75rem;
+        color: #777;
+        margin-top: 12px;
+        line-height: 1.45;
+      }
+      .apply-btn {
+        width: 100%;
+        margin-top: 12px;
+        padding: 11px;
+        background: #fff;
+        border: 1.5px solid #4a7c59;
+        color: #4a7c59;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .apply-btn:hover {
+        background: #4a7c59;
+        color: #fff;
+      }
+      @media (max-width: 600px) {
         .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 15px;
+          grid-template-columns: 1fr;
         }
-
-        .form-grid .full {
-            grid-column: 1 / -1;
-        }
-
-        .field label {
-            display: block;
-            font-size: 0.8rem;
-            color: #607260;
-            margin-bottom: 4px;
-            font-weight: 600;
-        }
-
-        .field input,
-        .field select {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1.5px solid #d0e0d0;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-family: inherit;
-            background: #fff;
-            color: #2c3e2b;
-            outline: none;
-        }
-
-        .field input:focus,
-        .field select:focus {
-            border-color: #4a7c59;
-        }
-
-        .calc-btn {
-            width: 100%;
-            margin-top: 15px;
-            padding: 12px;
-            background: #4a7c59;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            font-family: inherit;
-            transition: 0.2s;
-        }
-
-        .calc-btn:hover {
-            background: #3b6347;
-        }
-
-        .calc-result {
-            display: none;
-            margin-top: 20px;
-            background: #f4f9f0;
-            border: 1px solid #c8dac8;
-            border-radius: 12px;
-            padding: 18px;
-        }
-
-        .calc-result h3 {
-            color: #2b5e3b;
-            margin-bottom: 12px;
-            font-size: 1.1rem;
-        }
-
-        .calc-result-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 6px 0;
-            border-bottom: 1px dashed #dce4da;
-            font-size: 0.9rem;
-        }
-
-        .calc-result-row:last-child {
-            border-bottom: none;
-        }
-
-        .calc-result-row b {
-            color: #2b5e3b;
-        }
-
-        .calc-note {
-            font-size: 0.75rem;
-            color: #777;
-            margin-top: 12px;
-            line-height: 1.4;
-        }
-
-        .apply-btn {
-            width: 100%;
-            margin-top: 12px;
-            padding: 10px;
-            background: #fff;
-            border: 1.5px solid #4a7c59;
-            color: #4a7c59;
-            border-radius: 8px;
-            font-weight: 700;
-            cursor: pointer;
-            font-family: inherit;
-        }
-
-        .apply-btn:hover {
-            background: #4a7c59;
-            color: #fff;
-        }
-
-        @media (max-width: 600px) {
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-        }
+      }
     </style>
-</head>
-
-<body>
+  </head>
+  <body>
     <div class="container calc-wrap">
-        <header>
-            <div class="logo">🍔 FORTERRAS</div>
-            <div class="subtitle">Индивидуальный расчёт БЖУ</div>
-        </header>
-        <nav class="top-nav">
-            <a href="index.html" class="nav-btn back-btn">← Назад к «Вкусно — и точка»</a>
-        </nav>
+      <header>
+        <div class="logo">🍔 FORTERRAS</div>
+        <div class="subtitle">Современные нормы БЖУ и ИМТ</div>
+      </header>
+      <nav class="top-nav">
+        <a href="index.html" class="nav-btn back-btn"
+          >← Назад к «Вкусно — и точка»</a
+        >
+      </nav>
 
-        <div class="calc-card calc-intro">
-            <h2>Современная норма БЖУ</h2>
-            <p>Здесь вы можете разместить пояснительный текст о нормах белков, жиров и углеводов, о стандарте 20% : 30%
-                : 50% и об усреднённой калорийности 2300 ккал.</p>
-            <p>Для здоровых взрослых ориентир: белки — 20% калорий, жиры — 30%, углеводы — 50%. При калорийности 2300
-                ккал это соответствует примерно 115 г белков, 77 г жиров и 288 г углеводов в сутки.</p>
-            <p>Источники: <a href="https://iris.who.int/handle/10665/42665" target="_blank" rel="noopener">WHO/FAO
-                    (2003)</a>, <a
-                    href="https://meganorm.ru/mega_doc/dop_norm_update_30092025/0/gost_r_72206-2025_natsionalnyy_standart_rossiyskoy/0/mr_2_3_1_0253-21_2_3_1_gigiena_pitaniya_ratsionalnoe_pitanie.html"
-                    target="_blank" rel="noopener">МР 2.3.1.0253-21</a>.</p>
-        </div>
+      <div class="calc-card calc-intro">
+        <h2>Современные нормы БЖУ и ИМТ</h2>
+        <p>
+          Для здоровых взрослых ориентир по калориям: белки — 20%, жиры — 30%,
+          углеводы — 50%. При усреднённой калорийности 2300 ккал это примерно
+          115 г белков, 77 г жиров и 288 г углеводов в сутки.
+        </p>
+        <p>
+          Индекс массы тела (ИМТ) рассчитывается по стандарту ВОЗ: вес (кг) /
+          рост (м)².
+        </p>
+        <ul class="bmi-cat-list">
+          <li><b>Менее 16</b> — выраженный дефицит массы тела</li>
+          <li><b>16 – 18.5</b> — недостаточная масса тела (дефицит)</li>
+          <li><b>18.5 – 25</b> — нормальная масса тела</li>
+          <li><b>25 – 30</b> — избыточная масса тела (предожирение)</li>
+          <li><b>30 – 35</b> — ожирение I степени</li>
+          <li><b>35 – 40</b> — ожирение II степени</li>
+          <li><b>40 и более</b> — ожирение III степени</li>
+        </ul>
+        <p>
+          Калькулятор предназначен для взрослых (18+). Для подростков и
+          беременных нужны отдельные таблицы и консультация врача.
+        </p>
+        <p>
+          Источники:
+          <a
+            href="https://iris.who.int/handle/10665/42665"
+            target="_blank"
+            rel="noopener"
+            class="bju-link"
+            >WHO/FAO (2003)</a
+          >,
+          <a
+            href="https://meganorm.ru/mega_doc/dop_norm_update_30092025/0/gost_r_72206-2025_natsionalnyy_standart_rossiyskoy/0/mr_2_3_1_0253-21_2_3_1_gigiena_pitaniya_ratsionalnoe_pitanie.html"
+            target="_blank"
+            rel="noopener"
+            class="bju-link"
+            >МР 2.3.1.0253-21</a
+          >.
+        </p>
+      </div>
 
-        <div class="calc-card">
-            <h2 style="color:#4a7c59; font-size:1.15rem; margin-bottom:5px;">Калькулятор индивидуальной нормы</h2>
-            <div class="form-grid">
-                <div class="field">
-                    <label for="calc-sex">Пол</label>
-                    <select id="calc-sex">
-                        <option value="m">Мужской</option>
-                        <option value="f">Женский</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="calc-age">Возраст (лет)</label>
-                    <input type="number" id="calc-age" value="35" min="14" max="100">
-                </div>
-                <div class="field">
-                    <label for="calc-height">Рост (см)</label>
-                    <input type="number" id="calc-height" value="170" min="100" max="230">
-                </div>
-                <div class="field">
-                    <label for="calc-weight">Вес (кг)</label>
-                    <input type="number" id="calc-weight" value="70" min="30" max="300" step="0.5">
-                </div>
-                <div class="field full">
-                    <label for="calc-activity">Уровень активности</label>
-                    <select id="calc-activity">
-                        <option value="1.2">1.2 — сидячий образ жизни (минимум)</option>
-                        <option value="1.375">1.375 — лёгкая активность (1–3 раза в неделю)</option>
-                        <option value="1.55" selected>1.55 — средняя активность (3–5 раз в неделю)</option>
-                        <option value="1.725">1.725 — высокая активность (6–7 раз в неделю)</option>
-                        <option value="1.9">1.9 — очень высокая (физтруд / спорт 2 раза в день)</option>
-                    </select>
-                </div>
+      <div class="calc-card">
+        <h2 style="color: #4a7c59; font-size: 1.15rem; margin-bottom: 5px">
+          Калькулятор индивидуальной нормы
+        </h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="calc-sex">Пол</label>
+            <select id="calc-sex">
+              <option value="male">Мужской</option>
+              <option value="female">Женский</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="calc-age">Возраст (лет, 18+)</label>
+            <input type="number" id="calc-age" value="35" min="18" max="100" />
+          </div>
+          <div class="field">
+            <label for="calc-height">Рост (см)</label>
+            <input
+              type="number"
+              id="calc-height"
+              value="170"
+              min="100"
+              max="230"
+            />
+          </div>
+          <div class="field">
+            <label for="calc-weight">Вес (кг)</label>
+            <input
+              type="number"
+              id="calc-weight"
+              value="70"
+              min="30"
+              max="300"
+              step="0.5"
+            />
+          </div>
+          <div class="field full">
+            <label for="calc-activity">Уровень активности (PAL)</label>
+            <select id="calc-activity">
+              <option value="1.2">1.2 — сидячий образ жизни (минимум)</option>
+              <option value="1.375" selected>
+                1.375 — лёгкая активность (тренировки 1–3 раза в неделю)
+              </option>
+              <option value="1.55">
+                1.55 — средняя активность (тренировки 3–5 раз в неделю)
+              </option>
+              <option value="1.725">
+                1.725 — высокая активность (тренировки 6–7 раз в неделю)
+              </option>
+              <option value="1.9">
+                1.9 — экстремальная активность (тяжёлый труд, спорт 2 раза в
+                день)
+              </option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Цель</label>
+            <div class="goal-buttons" id="goal-buttons">
+              <button
+                type="button"
+                class="goal-btn active"
+                data-goal="maintain"
+              >
+                Сохранить вес
+              </button>
+              <button type="button" class="goal-btn" data-goal="lose">
+                Снизить
+              </button>
+              <button type="button" class="goal-btn" data-goal="gain">
+                Увеличить
+              </button>
             </div>
-
-            <button class="calc-btn" id="calc-btn">Рассчитать норму</button>
-
-            <div class="calc-result" id="calc-result">
-                <h3>Ваша суточная норма</h3>
-                <div class="calc-result-row"><span>Суточная калорийность:</span><b id="res-kcal">—</b></div>
-                <div class="calc-result-row"><span>Белки (20%):</span><b id="res-prot">—</b></div>
-                <div class="calc-result-row"><span>Жиры (30%):</span><b id="res-fat">—</b></div>
-                <div class="calc-result-row"><span>Углеводы (50%):</span><b id="res-carb">—</b></div>
-                <div class="calc-result-row"><span>Соотношение по весу:</span><b id="res-ratio">—</b></div>
-                <button class="apply-btn" id="apply-btn">Применить эти нормы и вернуться к выбору</button>
-                <div class="calc-note">
-                    Расчёт ориентировочный (формула Миффлина–Сан Жеора). При заболеваниях, беременности, детском
-                    возрасте и специальных диетах проконсультируйтесь с врачом.
-                </div>
-            </div>
+          </div>
         </div>
 
-        <div class="brand-disclaimer">
-            Проект является независимым информационным сервисом и не аффилирован с упомянутыми брендами.
+        <button class="calc-btn" id="calc-btn" type="button">
+          Рассчитать норму
+        </button>
+
+        <div class="calc-result" id="calc-result">
+          <h3>Ваша суточная норма (учитывая цель) и ИМТ</h3>
+          <div class="calc-result-row">
+            <span>Ваш ИМТ:</span>
+            <b
+              ><span id="res-bmi">—</span>
+              <span id="res-bmi-badge" class="bmi-badge"></span
+            ></b>
+          </div>
+          <div class="calc-result-row">
+            <span>Базовый обмен (BMR):</span>
+            <b id="res-bmr">—</b>
+          </div>
+          <div class="calc-result-row">
+            <span>Суточный расход (TDEE):</span>
+            <b id="res-tdee">—</b>
+          </div>
+          <div class="calc-result-row">
+            <span>Ваша суточная норма (учитывая цель):</span>
+            <b id="res-kcal">—</b>
+          </div>
+          <div class="calc-result-row">
+            <span>Белки:</span>
+            <b id="res-prot">—</b>
+          </div>
+          <div class="calc-result-row">
+            <span>Жиры:</span>
+            <b id="res-fat">—</b>
+          </div>
+          <div class="calc-result-row">
+            <span>Углеводы:</span>
+            <b id="res-carb">—</b>
+          </div>
+          <div class="calc-result-row">
+            <span>Соотношение по весу:</span>
+            <b id="res-ratio-weight">—</b>
+          </div>
+          <div class="calc-result-row">
+            <span>Соотношение по калориям:</span>
+            <b id="res-ratio-kcal">—</b>
+          </div>
+          <div id="calc-warnings"></div>
+          <button class="apply-btn" id="apply-btn" type="button">
+            Применить эти нормы
+          </button>
+          <div class="calc-note">
+            Расчёт ориентировочный (формула Миффлина–Сан Жеора). При
+            заболеваниях, беременности, детском возрасте и специальных диетах
+            проконсультируйтесь с врачом.
+          </div>
         </div>
+      </div>
+
+      <div class="brand-disclaimer">
+        Проект является независимым информационным сервисом и не аффилирован с
+        упомянутыми брендами.
+      </div>
     </div>
 
     <script>
+      (function () {
+        let currentGoal = "maintain";
         let lastCalc = null;
 
-        document.getElementById('calc-btn').addEventListener('click', () => {
-            const sex = document.getElementById('calc-sex').value;
-            const age = parseFloat(document.getElementById('calc-age').value) || 35;
-            const height = parseFloat(document.getElementById('calc-height').value) || 170;
-            const weight = parseFloat(document.getElementById('calc-weight').value) || 70;
-            const activity = parseFloat(document.getElementById('calc-activity').value) || 1.55;
-
-            let bmr = 10 * weight + 6.25 * height - 5 * age;
-            bmr += (sex === 'm' ? 5 : -161);
-            const kcal = bmr * activity;
-
-            const prot = Math.round(kcal * 0.20 / 4);
-            const fat = Math.round(kcal * 0.30 / 9);
-            const carb = Math.round(kcal * 0.50 / 4);
-            const ratio = `1 : ${(fat / prot).toFixed(1)} : ${(carb / prot).toFixed(1)}`;
-
-            lastCalc = { kcal: Math.round(kcal), prot, fat, carbs: carb };
-
-            document.getElementById('res-kcal').textContent = `${Math.round(kcal)} ккал`;
-            document.getElementById('res-prot').textContent = `${prot} г (${Math.round(prot * 4)} ккал)`;
-            document.getElementById('res-fat').textContent = `${fat} г (${Math.round(fat * 9)} ккал)`;
-            document.getElementById('res-carb').textContent = `${carb} г (${Math.round(carb * 4)} ккал)`;
-            document.getElementById('res-ratio').textContent = ratio;
-
-            document.getElementById('calc-result').style.display = 'block';
+        const goalButtons = document.querySelectorAll(".goal-btn");
+        goalButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            goalButtons.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentGoal = btn.dataset.goal;
+          });
         });
 
-        document.getElementById('apply-btn').addEventListener('click', () => {
-            if (!lastCalc) return;
-            localStorage.setItem('vkusno_individual_norms', JSON.stringify(lastCalc));
-            window.location.href = 'index.html';
+        function getBmiCategory(bmi) {
+          if (bmi < 16.0)
+            return {
+              code: "severe_underweight",
+              text: "Выраженный дефицит массы тела",
+              cls: "bmi-danger",
+              warn: "low",
+            };
+          if (bmi < 18.5)
+            return {
+              code: "underweight",
+              text: "Недостаточная масса тела",
+              cls: "bmi-low",
+              warn: "low",
+            };
+          if (bmi < 25.0)
+            return {
+              code: "normal",
+              text: "Нормальная масса тела",
+              cls: "bmi-normal",
+              warn: "ok",
+            };
+          if (bmi < 30.0)
+            return {
+              code: "overweight",
+              text: "Избыточная масса тела (предожирение)",
+              cls: "bmi-warn",
+              warn: "high",
+            };
+          if (bmi < 35.0)
+            return {
+              code: "obesity_1",
+              text: "Ожирение I степени",
+              cls: "bmi-danger",
+              warn: "obese",
+            };
+          if (bmi < 40.0)
+            return {
+              code: "obesity_2",
+              text: "Ожирение II степени",
+              cls: "bmi-danger",
+              warn: "obese",
+            };
+          return {
+            code: "obesity_3",
+            text: "Ожирение III степени",
+            cls: "bmi-danger",
+            warn: "obese",
+          };
+        }
+
+        document.getElementById("calc-btn").addEventListener("click", () => {
+          const sex = document.getElementById("calc-sex").value;
+          const age =
+            parseInt(document.getElementById("calc-age").value, 10) || 35;
+          const height =
+            parseFloat(document.getElementById("calc-height").value) || 170;
+          const weight =
+            parseFloat(document.getElementById("calc-weight").value) || 70;
+          const pal =
+            parseFloat(document.getElementById("calc-activity").value) || 1.375;
+          const goal = currentGoal;
+
+          const height_m = height / 100;
+          const bmi = weight / (height_m * height_m);
+          const bmiCat = getBmiCategory(bmi);
+
+          let bmr = 10 * weight + 6.25 * height - 5 * age;
+          bmr += sex === "male" ? 5 : -161;
+          const tdee = bmr * pal;
+
+          let target_kcal = tdee;
+          if (goal === "gain") target_kcal = tdee * 1.15;
+          else if (goal === "lose") target_kcal = tdee * 0.85;
+
+          const minKcal =
+            sex === "male" ? Math.max(bmr, 1500) : Math.max(bmr, 1200);
+          if (target_kcal < minKcal) target_kcal = minKcal;
+
+          let calc_weight = weight;
+          if (bmi >= 30.0) {
+            const ideal_weight = 22 * height_m * height_m;
+            calc_weight = ideal_weight + 0.25 * (weight - ideal_weight);
+          }
+
+          let protein_coef = 1.3,
+            fat_coef = 0.9;
+          if (goal === "lose") {
+            protein_coef = 1.7;
+            fat_coef = 0.8;
+          } else if (goal === "gain") {
+            protein_coef = 1.6;
+            fat_coef = 1.0;
+          }
+
+          function calcMacros(pCoef, fCoef) {
+            let p = calc_weight * pCoef;
+            let f = calc_weight * fCoef;
+            if (goal === "lose") {
+              const minFat = sex === "male" ? 50 : 45;
+              if (f < minFat) f = minFat;
+            }
+            let c = (target_kcal - (p * 4 + f * 9)) / 4;
+            return { p, f, c };
+          }
+
+          let macros = calcMacros(protein_coef, fat_coef);
+          let lowCarbTriggered = false;
+          if (macros.c < 100) {
+            lowCarbTriggered = true;
+            protein_coef = 1.2;
+            fat_coef = 0.75;
+            macros = calcMacros(protein_coef, fat_coef);
+          }
+
+          const prot = Math.round(macros.p);
+          const fat = Math.round(macros.f);
+          const carbs = Math.round(macros.c);
+          const kcalR = Math.round(target_kcal);
+
+          const pKcal = prot * 4,
+            fKcal = fat * 9,
+            cKcal = carbs * 4;
+          const totalMacroKcal = pKcal + fKcal + cKcal;
+          let pctP = 0,
+            pctF = 0,
+            pctC = 0;
+          if (totalMacroKcal > 0) {
+            pctP = Math.round((pKcal / totalMacroKcal) * 100);
+            pctF = Math.round((fKcal / totalMacroKcal) * 100);
+            pctC = Math.max(0, 100 - pctP - pctF);
+          }
+
+          const ratioW = `1 : ${(fat / prot).toFixed(1)} : ${(carbs / prot).toFixed(1)}`;
+          const ratioK = `${pctP}% : ${pctF}% : ${pctC}%`;
+
+          document.getElementById("res-bmi").textContent = bmi.toFixed(1);
+          const badge = document.getElementById("res-bmi-badge");
+          badge.textContent = bmiCat.text;
+          badge.className = "bmi-badge " + bmiCat.cls;
+
+          document.getElementById("res-bmr").textContent =
+            `${Math.round(bmr)} ккал`;
+          document.getElementById("res-tdee").textContent =
+            `${Math.round(tdee)} ккал`;
+          document.getElementById("res-kcal").textContent = `${kcalR} ккал`;
+          document.getElementById("res-prot").textContent =
+            `${prot} г (${Math.round(prot * 4)} ккал)`;
+          document.getElementById("res-fat").textContent =
+            `${fat} г (${Math.round(fat * 9)} ккал)`;
+          document.getElementById("res-carb").textContent =
+            `${carbs} г (${Math.round(carbs * 4)} ккал)`;
+          document.getElementById("res-ratio-weight").textContent = ratioW;
+          document.getElementById("res-ratio-kcal").textContent = ratioK;
+
+          let warningsHtml = "";
+          if (bmiCat.warn === "low" && goal === "lose") {
+            warningsHtml += `<div class="calc-warning">⚠️ У вас недостаточная масса тела (ИМТ ${bmi.toFixed(1)}). Снижать вес не рекомендуется — выберите «Сохранить вес» или проконсультируйтесь с врачом.</div>`;
+          }
+          if (bmiCat.warn === "obese" && goal === "gain") {
+            warningsHtml += `<div class="calc-warning">⚠️ При ИМТ ${bmi.toFixed(1)} увеличивать вес без наблюдения врача не рекомендуется.</div>`;
+          }
+          if (lowCarbTriggered && macros.c < 100) {
+            warningsHtml += `<div class="calc-warning">⚠️ Расчётная норма углеводов ниже 100 г. Проконсультируйтесь со специалистом перед использованием такого рациона.</div>`;
+          }
+          document.getElementById("calc-warnings").innerHTML = warningsHtml;
+
+          lastCalc = {
+            kcal: kcalR,
+            prot: prot,
+            fat: fat,
+            carbs: carbs,
+            goal: goal,
+            bmi: bmi.toFixed(1),
+            bmiText: bmiCat.text,
+            bmr: Math.round(bmr),
+            tdee: Math.round(tdee),
+          };
+
+          document.getElementById("calc-result").style.display = "block";
         });
+
+        document.getElementById("apply-btn").addEventListener("click", () => {
+          if (!lastCalc) return;
+          localStorage.setItem(
+            "vkusno_individual_norms",
+            JSON.stringify(lastCalc),
+          );
+          window.location.href = "index.html";
+        });
+      })();
     </script>
-</body>
-
+  </body>
 </html>

@@ -18,13 +18,10 @@
             <datalist id="food-list"></datalist>
         </div>
 
-        <!-- 2. Повтор заказа + Предупреждение -->
-        <button id="repeat-last-btn" class="quick-btn" style="display: none;">
+        <!-- 2. Повтор заказа -->
+        <button id="repeat-last-btn" class="quick-btn" style="display: none;" type="button">
             🔄 Повторить прошлый заказ
         </button>
-        <p class="history-warning">
-            ℹ️ История заказов не сохранится при заходе с другого устройства.
-        </p>
 
         <!-- 3. Пресеты (раскрывающиеся) -->
         <div class="presets-container">
@@ -39,16 +36,13 @@
             <div class="presets-row" id="frequent-row"></div>
         </div>
 
-        <!-- 5. Кнопка вызова окна с выбором -->
-        <button id="open-selection-btn" class="quick-btn"
-            style="background: #fff; border-style: solid; margin-top: 12px; margin-bottom: 0;">
-            Ваш выбор (можно сохранить) и рекомендации (0)
-        </button>
-
-        <!-- 6. Отменить все (после сценариев) -->
-        <button id="clear-all-btn-top" class="quick-btn quick-clear-btn" style="margin-top: 6px; margin-bottom: 0;">
-            🗑 Отменить все
-        </button>
+        <!-- 5. Ваш выбор и рекомендации + Очистить -->
+        <div class="selection-bar">
+            <button id="open-selection-btn" class="selection-open-btn" type="button">
+                Ваш выбор и рекомендации (<span id="selection-count">0</span>)
+            </button>
+            <button id="clear-all-btn" class="selection-clear-btn" type="button">— Очистить</button>
+        </div>
     </div>
 
     <div class="container">
@@ -67,16 +61,10 @@
         <div class="app-layout">
             <!-- ЛЕВАЯ КОЛОНКА: МЕНЮ С ГРУППАМИ -->
             <div class="menu-panel">
-                <div class="menu-panel-header">
-                    <h2>Выберите блюда</h2>
-                    <button id="clear-all-btn-left" class="clear-all-inline-btn" title="Отменить все выбранные блюда">
-                        🗑 Отменить все
-                    </button>
-                </div>
+                <h2>Выберите блюда</h2>
 
                 <!-- НАЧАЛО БЛОКА ПРОКРУТКИ -->
                 <div class="menu-scroll-area">
-                    <!-- Группа 1 -->
                     <details class="menu-group">
                         <summary class="menu-group-title">🍔 Основное меню</summary>
                         <div class="menu-subgroup">
@@ -89,7 +77,6 @@
                         </div>
                     </details>
 
-                    <!-- Группа 2 -->
                     <details class="menu-group">
                         <summary class="menu-group-title">🍟 Закуски и салаты</summary>
                         <div class="menu-subgroup">
@@ -106,7 +93,6 @@
                         </div>
                     </details>
 
-                    <!-- Группа 3 -->
                     <details class="menu-group">
                         <summary class="menu-group-title">🍳 Завтраки</summary>
                         <div class="menu-subgroup">
@@ -119,7 +105,6 @@
                         </div>
                     </details>
 
-                    <!-- Группа 4 -->
                     <details class="menu-group">
                         <summary class="menu-group-title">🍰 Десерты</summary>
                         <div class="menu-subgroup">
@@ -132,7 +117,6 @@
                         </div>
                     </details>
 
-                    <!-- Группа 5 -->
                     <details class="menu-group">
                         <summary class="menu-group-title">🥤 Напитки</summary>
                         <div class="menu-subgroup">
@@ -180,10 +164,10 @@
                     <span style="color: #d84315; font-weight: bold;">Красный</span> – белки.
                 </div>
 
-                <!-- НОРМА БЖУ ПОД КРУЖКОМ -->
+                <!-- СОВРЕМЕННЫЕ НОРМЫ БЖУ И ИМТ -->
                 <div class="bju-norm-box" id="bju-norm-box">
                     <div class="bju-norm-title">
-                        Современная норма БЖУ <a href="bju-calc.html" class="bju-link">(подробнее)</a>:
+                        Современные нормы БЖУ и ИМТ <a href="bju-calc.html" class="bju-link">(подробнее)</a>:
                     </div>
                     <div class="bju-norm-line" id="norm-by-weight">По весу: <b>1 : 0.7 : 2.5</b> (115 г / 77 г / 288 г)
                     </div>
@@ -193,6 +177,8 @@
                         Расчёт выполнен для усреднённой калорийности 2300 ккал. Индивидуальная оценка — <a
                             href="bju-calc.html" class="bju-link">по ссылке*</a>
                     </div>
+                    <!-- Индивидуальная норма добавляется ниже -->
+                    <div id="individual-norm-box" class="bju-individual-box" style="display: none;"></div>
                 </div>
 
                 <!-- ШКАЛЫ БЕЛКОВ, ЖИРОВ, УГЛЕВОДОВ -->
@@ -236,13 +222,11 @@
         <div class="modal-overlay" id="selection-modal" style="display: none;">
             <div class="modal-card">
                 <button class="modal-close" id="close-selection-modal">×</button>
-                <h2>Ваш выбор (можно сохранить) и рекомендации</h2>
+                <h2>Ваш выбор и рекомендации</h2>
 
-                <ul id="selection-list" class="selection-list">
-                    <!-- Сюда JS будет выводить блюда -->
-                </ul>
+                <ul id="selection-list" class="selection-list"></ul>
 
-                <button id="save-profile-btn" class="btn-save-profile">
+                <button id="save-profile-btn" class="btn-save-profile" type="button">
                     💾 Сохранить выбор
                 </button>
 
@@ -305,9 +289,13 @@
         </div>
     </div>
 
-    <!-- Подвал с рекомендациями -->
+    <!-- ПОДВАЛ -->
+    <div class="footer-history-warning">
+        ℹ️ История заказов не сохранится при заходе с другого устройства.
+    </div>
+
     <div
-        style="text-align: center; margin-top: 30px; margin-bottom: 10px; font-size: 0.75rem; color: #888; padding: 0 20px;">
+        style="text-align: center; margin-top: 10px; margin-bottom: 10px; font-size: 0.75rem; color: #888; padding: 0 20px;">
         Даны общие рекомендации для здоровых взрослых с усреднёнными энерготратами 2300 ккал. При некоторых заболеваниях
         и диетах будут отдельные рекомендации и обязательно посоветуйтесь с врачом.
     </div>

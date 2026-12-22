@@ -1,318 +1,438 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Вкусно — и точка: Апгрейд чека</title>
-    <link rel="stylesheet" href="vkusno.css">
-</head>
+    <link rel="stylesheet" href="vkusno.css" />
+  </head>
 
-<body>
+  <body>
     <!-- ПАНЕЛЬ БЫСТРОГО ВВОДА -->
     <div class="quick-input-panel">
-        <!-- 1. Строка поиска -->
-        <div class="search-box">
-            <input type="text" id="food-search" list="food-list" placeholder="🔍 Начните вводить блюдо..."
-                autocomplete="off">
-            <datalist id="food-list"></datalist>
-        </div>
+      <!-- 1. Строка поиска -->
+      <div class="search-box">
+        <input
+          type="text"
+          id="food-search"
+          list="food-list"
+          placeholder="🔍 Начните вводить блюдо..."
+          autocomplete="off"
+        />
+        <datalist id="food-list"></datalist>
+      </div>
 
-        <!-- 2. Повтор заказа -->
-        <button id="repeat-last-btn" class="quick-btn" style="display: none;" type="button">
-            🔄 Повторить прошлый заказ
+      <!-- 2. Повтор заказа -->
+      <button
+        id="repeat-last-btn"
+        class="quick-btn"
+        style="display: none"
+        type="button"
+      >
+        🔄 Повторить прошлый заказ
+      </button>
+
+      <!-- 3. Пресеты (раскрывающиеся) -->
+      <div class="presets-container">
+        <div class="presets-title">
+          Готовые сценарии (нажмите для выбора варианта):
+        </div>
+        <div class="presets-row" id="presets-row"></div>
+        <div
+          id="preset-variants-panel"
+          class="preset-variants-panel"
+          style="display: none"
+        ></div>
+      </div>
+
+      <!-- 4. Частые заказы -->
+      <div
+        class="presets-container"
+        id="frequent-container"
+        style="display: none; margin-top: 10px"
+      >
+        <div class="presets-title">Частые заказы (сохранены 4+ раза):</div>
+        <div class="presets-row" id="frequent-row"></div>
+      </div>
+
+      <!-- 5. Ваш выбор и рекомендации + Очистить -->
+      <div class="selection-bar">
+        <button
+          id="open-selection-btn"
+          class="selection-open-btn"
+          type="button"
+        >
+          Ваш выбор и рекомендации (<span id="selection-count">0</span>)
         </button>
-
-        <!-- 3. Пресеты (раскрывающиеся) -->
-        <div class="presets-container">
-            <div class="presets-title">Готовые сценарии (нажмите для выбора варианта):</div>
-            <div class="presets-row" id="presets-row"></div>
-            <div id="preset-variants-panel" class="preset-variants-panel" style="display: none;"></div>
-        </div>
-
-        <!-- 4. Частые заказы -->
-        <div class="presets-container" id="frequent-container" style="display: none; margin-top: 10px;">
-            <div class="presets-title">Частые заказы (сохранены 4+ раза):</div>
-            <div class="presets-row" id="frequent-row"></div>
-        </div>
-
-        <!-- 5. Ваш выбор и рекомендации + Очистить -->
-        <div class="selection-bar">
-            <button id="open-selection-btn" class="selection-open-btn" type="button">
-                Ваш выбор и рекомендации (<span id="selection-count">0</span>)
-            </button>
-            <button id="clear-all-btn" class="selection-clear-btn" type="button">— Очистить</button>
-        </div>
+        <button id="clear-all-btn" class="selection-clear-btn" type="button">
+          — Очистить
+        </button>
+      </div>
     </div>
 
     <div class="container">
-        <header>
-            <div class="logo">🍔 Вкусно — и точка</div>
-            <div class="subtitle">Апгрейд чека</div>
-            <p class="desc">Не отказывайтесь от любимого. Здесь вкусно и сытно, но постарайтесь сбалансировать рацион
-                дома. Просто добавьте правильный цвет, чтобы сбалансировать поднос.
-            </p>
-        </header>
+      <header>
+        <div class="logo">🍔 Вкусно — и точка</div>
+        <div class="subtitle">Апгрейд чека</div>
+        <p class="desc">
+          Не отказывайтесь от любимого. Здесь вкусно и сытно, но постарайтесь
+          сбалансировать рацион дома. Просто добавьте правильный цвет, чтобы
+          сбалансировать поднос.
+        </p>
+      </header>
 
-        <nav class="top-nav">
-            <a href="../index.html" class="nav-btn back-btn">← Назад в Питание в городе</a>
-        </nav>
+      <nav class="top-nav">
+        <a href="../index.html" class="nav-btn back-btn"
+          >← Назад в Питание в городе</a
+        >
+      </nav>
 
-        <div class="app-layout">
-            <!-- ЛЕВАЯ КОЛОНКА: МЕНЮ С ГРУППАМИ -->
-            <div class="menu-panel">
-                <h2>Выберите блюда</h2>
+      <div class="app-layout">
+        <!-- ЛЕВАЯ КОЛОНКА: МЕНЮ С ГРУППАМИ -->
+        <div class="menu-panel">
+          <h2>Выберите блюда</h2>
 
-                <!-- НАЧАЛО БЛОКА ПРОКРУТКИ -->
-                <div class="menu-scroll-area">
-                    <details class="menu-group">
-                        <summary class="menu-group-title">🍔 Основное меню</summary>
-                        <div class="menu-subgroup">
-                            <h4>Бургеры</h4>
-                            <div class="menu-items" id="cat-burger"></div>
-                        </div>
-                        <div class="menu-subgroup">
-                            <h4>Роллы и панини</h4>
-                            <div class="menu-items" id="cat-roll"></div>
-                        </div>
-                    </details>
+          <!-- НАЧАЛО БЛОКА ПРОКРУТКИ -->
+          <div class="menu-scroll-area">
+            <details class="menu-group">
+              <summary class="menu-group-title">🍔 Основное меню</summary>
+              <div class="menu-subgroup">
+                <h4>Бургеры</h4>
+                <div class="menu-items" id="cat-burger"></div>
+              </div>
+              <div class="menu-subgroup">
+                <h4>Роллы и панини</h4>
+                <div class="menu-items" id="cat-roll"></div>
+              </div>
+            </details>
 
-                    <details class="menu-group">
-                        <summary class="menu-group-title">🍟 Закуски и салаты</summary>
-                        <div class="menu-subgroup">
-                            <h4>Картофель</h4>
-                            <div class="menu-items" id="cat-snack"></div>
-                        </div>
-                        <div class="menu-subgroup">
-                            <h4>Стартеры (наггетсы, крылья)</h4>
-                            <div class="menu-items" id="cat-starter"></div>
-                        </div>
-                        <div class="menu-subgroup">
-                            <h4>Салаты</h4>
-                            <div class="menu-items" id="cat-salad"></div>
-                        </div>
-                    </details>
+            <details class="menu-group">
+              <summary class="menu-group-title">🍟 Закуски и салаты</summary>
+              <div class="menu-subgroup">
+                <h4>Картофель</h4>
+                <div class="menu-items" id="cat-snack"></div>
+              </div>
+              <div class="menu-subgroup">
+                <h4>Стартеры (наггетсы, крылья)</h4>
+                <div class="menu-items" id="cat-starter"></div>
+              </div>
+              <div class="menu-subgroup">
+                <h4>Салаты</h4>
+                <div class="menu-items" id="cat-salad"></div>
+              </div>
+            </details>
 
-                    <details class="menu-group">
-                        <summary class="menu-group-title">🍳 Завтраки</summary>
-                        <div class="menu-subgroup">
-                            <h4>Маффины и сэндвичи</h4>
-                            <div class="menu-items" id="cat-breakfast"></div>
-                        </div>
-                        <div class="menu-subgroup">
-                            <h4>Омлеты и яичницы</h4>
-                            <div class="menu-items" id="cat-omelette"></div>
-                        </div>
-                    </details>
+            <details class="menu-group">
+              <summary class="menu-group-title">🍳 Завтраки</summary>
+              <div class="menu-subgroup">
+                <h4>Маффины и сэндвичи</h4>
+                <div class="menu-items" id="cat-breakfast"></div>
+              </div>
+              <div class="menu-subgroup">
+                <h4>Омлеты и яичницы</h4>
+                <div class="menu-items" id="cat-omelette"></div>
+              </div>
+            </details>
 
-                    <details class="menu-group">
-                        <summary class="menu-group-title">🍰 Десерты</summary>
-                        <div class="menu-subgroup">
-                            <h4>Пирожки</h4>
-                            <div class="menu-items" id="cat-pie"></div>
-                        </div>
-                        <div class="menu-subgroup">
-                            <h4>Мороженое</h4>
-                            <div class="menu-items" id="cat-icecream"></div>
-                        </div>
-                    </details>
+            <details class="menu-group">
+              <summary class="menu-group-title">🍰 Десерты</summary>
+              <div class="menu-subgroup">
+                <h4>Пирожки</h4>
+                <div class="menu-items" id="cat-pie"></div>
+              </div>
+              <div class="menu-subgroup">
+                <h4>Мороженое</h4>
+                <div class="menu-items" id="cat-icecream"></div>
+              </div>
+            </details>
 
-                    <details class="menu-group">
-                        <summary class="menu-group-title">🥤 Напитки</summary>
-                        <div class="menu-subgroup">
-                            <h4>Горячие напитки</h4>
-                            <div class="menu-items" id="cat-hot-drink"></div>
-                        </div>
-                        <div class="menu-subgroup">
-                            <h4>Прохладительные напитки</h4>
-                            <div class="menu-items" id="cat-cold-drink"></div>
-                        </div>
-                        <div class="menu-subgroup">
-                            <h4>Молочные коктейли</h4>
-                            <div class="menu-items" id="cat-milkshake"></div>
-                        </div>
-                    </details>
-                </div>
-                <!-- КОНЕЦ БЛОКА ПРОКРУТКИ -->
-            </div>
-
-            <!-- ПРАВАЯ КОЛОНКА: ПОДНОС -->
-            <div class="tray-panel">
-                <div class="legend-box">
-                    <div class="legend-grid">
-                        <span>🥦 Овощи</span>
-                        <span>🍎 Фрукты</span>
-                        <span>🍗 Белок</span>
-                        <span>🌾 Злаки</span>
-                        <span>🥛 Молочное</span>
-                        <span>🧈 Жиры</span>
-                        <span>🥫 Соусы</span>
-                        <span>🍬 Сладкое</span>
-                    </div>
-                </div>
-
-                <div class="tray" id="tray-circle">
-                    <div class="tray-sector pc-veg" id="tray-veg"></div>
-                    <div class="tray-sector pc-protein" id="tray-protein"></div>
-                    <div class="tray-sector pc-carbs" id="tray-carbs"></div>
-                </div>
-
-                <div style="font-size: 0.8rem; color: #555; text-align: center; margin-bottom: 12px;">
-                    Окраска подноса:<br>
-                    <span style="color: #43a047; font-weight: bold;">Зеленый</span> – овощи/фрукты,
-                    <span style="color: #f9a825; font-weight: bold;">Желтый</span> – углеводы,
-                    <span style="color: #d84315; font-weight: bold;">Красный</span> – белки.
-                </div>
-
-                <!-- СОВРЕМЕННЫЕ НОРМЫ БЖУ И ИМТ -->
-                <div class="bju-norm-box" id="bju-norm-box">
-                    <div class="bju-norm-title">
-                        Современные нормы БЖУ и ИМТ <a href="bju-calc.html" class="bju-link">(подробнее)</a>:
-                    </div>
-                    <div class="bju-norm-line" id="norm-by-weight">По весу: <b>1 : 0.7 : 2.5</b> (115 г / 77 г / 288 г)
-                    </div>
-                    <div class="bju-norm-line">По калориям: <b>20% : 30% : 50%</b> (стандарт ВОЗ<a href="bju-calc.html"
-                            class="bju-link">*</a>)</div>
-                    <div class="bju-norm-note" id="norm-note">
-                        Расчёт выполнен для усреднённой калорийности 2300 ккал. Индивидуальная оценка — <a
-                            href="bju-calc.html" class="bju-link">по ссылке*</a>
-                    </div>
-                    <!-- Индивидуальная норма добавляется ниже -->
-                    <div id="individual-norm-box" class="bju-individual-box" style="display: none;"></div>
-                </div>
-
-                <!-- ШКАЛЫ БЕЛКОВ, ЖИРОВ, УГЛЕВОДОВ -->
-                <div class="macro-indicators">
-                    <div class="fats-indicator macro-indicator" id="prot-indicator" style="display: none;">
-                        <div class="fats-status" id="prot-status-text"></div>
-                        <div class="fats-bar-bg">
-                            <div class="fats-bar-fill" id="prot-bar-fill"></div>
-                        </div>
-                        <div class="macro-norm-label" id="prot-norm-label">Норма: 115 г</div>
-                    </div>
-
-                    <div class="fats-indicator macro-indicator" id="fats-indicator" style="display: none;">
-                        <div class="fats-status" id="fats-status-text"></div>
-                        <div class="fats-bar-bg">
-                            <div class="fats-bar-fill" id="fats-bar-fill"></div>
-                        </div>
-                        <div class="macro-norm-label" id="fat-norm-label">Норма: 77 г</div>
-                    </div>
-
-                    <div class="fats-indicator macro-indicator" id="carb-indicator" style="display: none;">
-                        <div class="fats-status" id="carb-status-text"></div>
-                        <div class="fats-bar-bg">
-                            <div class="fats-bar-fill" id="carb-bar-fill"></div>
-                        </div>
-                        <div class="macro-norm-label" id="carb-norm-label">Норма: 288 г</div>
-                    </div>
-                </div>
-
-                <!-- БЖУ (всегда видно при выбранных блюдах) -->
-                <div id="macros-display"
-                    style="display: none; margin-top: 10px; background: #f0f4f0; padding: 10px; border-radius: 8px; font-size: 0.9rem;">
-                </div>
-
-                <div id="smart-tip" class="smart-tip" style="display: none;">Выберите блюда, чтобы получить совет по
-                    балансу.</div>
-            </div>
+            <details class="menu-group">
+              <summary class="menu-group-title">🥤 Напитки</summary>
+              <div class="menu-subgroup">
+                <h4>Горячие напитки</h4>
+                <div class="menu-items" id="cat-hot-drink"></div>
+              </div>
+              <div class="menu-subgroup">
+                <h4>Прохладительные напитки</h4>
+                <div class="menu-items" id="cat-cold-drink"></div>
+              </div>
+              <div class="menu-subgroup">
+                <h4>Молочные коктейли</h4>
+                <div class="menu-items" id="cat-milkshake"></div>
+              </div>
+            </details>
+          </div>
+          <!-- КОНЕЦ БЛОКА ПРОКРУТКИ -->
         </div>
 
-        <!-- МОДАЛЬНОЕ ОКНО: ВАШ ВЫБОР И РЕКОМЕНДАЦИИ -->
-        <div class="modal-overlay" id="selection-modal" style="display: none;">
-            <div class="modal-card">
-                <button class="modal-close" id="close-selection-modal">×</button>
-                <h2>Ваш выбор и рекомендации</h2>
-
-                <ul id="selection-list" class="selection-list"></ul>
-
-                <button id="save-profile-btn" class="btn-save-profile" type="button">
-                    💾 Сохранить выбор
-                </button>
-
-                <div class="bridge-advice-block">
-                    <h4>Рекомендации</h4>
-                    <div class="advice-table-header">
-                        <span>Анализ</span>
-                        <span class="advice-arrow">→</span>
-                        <span>Добавьте позже</span>
-                    </div>
-                    <div id="bridge-advice-list" class="advice-grid"></div>
-                    <a href="../../../raznotsvetnaya-tarelka/index.html" class="btn-buy"
-                        style="display: block; text-align: center; margin-top: 15px; text-decoration: none; padding: 10px; font-size: 0.9rem;">
-                        Сбалансировать выбор →
-                    </a>
-                </div>
+        <!-- ПРАВАЯ КОЛОНКА: ПОДНОС -->
+        <div class="tray-panel">
+          <div class="legend-box">
+            <div class="legend-grid">
+              <span>🥦 Овощи</span>
+              <span>🍎 Фрукты</span>
+              <span>🍗 Белок</span>
+              <span>🌾 Злаки</span>
+              <span>🥛 Молочное</span>
+              <span>🧈 Жиры</span>
+              <span>🥫 Соусы</span>
+              <span>🍬 Сладкое</span>
             </div>
+          </div>
+
+          <div class="tray" id="tray-circle">
+            <div class="tray-sector pc-veg" id="tray-veg"></div>
+            <div class="tray-sector pc-protein" id="tray-protein"></div>
+            <div class="tray-sector pc-carbs" id="tray-carbs"></div>
+          </div>
+
+          <div
+            style="
+              font-size: 0.8rem;
+              color: #555;
+              text-align: center;
+              margin-bottom: 12px;
+            "
+          >
+            Окраска подноса:<br />
+            <span style="color: #43a047; font-weight: bold">Зеленый</span> –
+            овощи/фрукты,
+            <span style="color: #f9a825; font-weight: bold">Желтый</span> –
+            углеводы,
+            <span style="color: #d84315; font-weight: bold">Красный</span> –
+            белки.
+          </div>
+
+          <!-- СОВРЕМЕННЫЕ НОРМЫ БЖУ И ИМТ -->
+          <!-- СОВРЕМЕННЫЕ НОРМЫ БЖУ И ИМТ -->
+          <div class="bju-norm-box" id="bju-norm-box">
+            <div class="bju-norm-title">
+              Современные нормы БЖУ и ИМТ
+              <a href="bju-calc.html" class="bju-link">(подробнее)</a>:
+            </div>
+            <div class="bju-norm-line" id="norm-by-weight">
+              По весу: <b>1 : 0.7 : 2.5</b> (115 г / 77 г / 288 г)
+            </div>
+            <div class="bju-norm-line">
+              По калориям: <b>20% : 30% : 50%</b> (стандарт ВОЗ<a
+                href="bju-calc.html"
+                class="bju-link"
+                >*</a
+              >)
+            </div>
+            <div class="bju-norm-note" id="norm-note">
+              Расчёт выполнен для усреднённой калорийности 2300 ккал.
+              <a href="bju-calc.html" class="bju-link">Индивидуальная оценка</a>
+            </div>
+            <!-- Индивидуальная норма добавляется ниже -->
+            <div
+              id="individual-norm-box"
+              class="bju-individual-box"
+              style="display: none"
+            ></div>
+            <div class="bju-data-note">
+              💾 Индивидуальные нормы сохраняются в этом браузере. Открывайте
+              обе страницы по одному адресу. Выбор блюд можно переносить на
+              другое устройство по сохранённой ссылке.
+            </div>
+          </div>
+
+          <!-- ШКАЛЫ БЕЛКОВ, ЖИРОВ, УГЛЕВОДОВ -->
+          <div class="macro-indicators">
+            <div
+              class="fats-indicator macro-indicator"
+              id="prot-indicator"
+              style="display: none"
+            >
+              <div class="fats-status" id="prot-status-text"></div>
+              <div class="fats-bar-bg">
+                <div class="fats-bar-fill" id="prot-bar-fill"></div>
+              </div>
+              <div class="macro-norm-label" id="prot-norm-label">
+                Норма: 115 г
+              </div>
+            </div>
+
+            <div
+              class="fats-indicator macro-indicator"
+              id="fats-indicator"
+              style="display: none"
+            >
+              <div class="fats-status" id="fats-status-text"></div>
+              <div class="fats-bar-bg">
+                <div class="fats-bar-fill" id="fats-bar-fill"></div>
+              </div>
+              <div class="macro-norm-label" id="fat-norm-label">
+                Норма: 77 г
+              </div>
+            </div>
+
+            <div
+              class="fats-indicator macro-indicator"
+              id="carb-indicator"
+              style="display: none"
+            >
+              <div class="fats-status" id="carb-status-text"></div>
+              <div class="fats-bar-bg">
+                <div class="fats-bar-fill" id="carb-bar-fill"></div>
+              </div>
+              <div class="macro-norm-label" id="carb-norm-label">
+                Норма: 288 г
+              </div>
+            </div>
+          </div>
+
+          <!-- БЖУ (всегда видно при выбранных блюдах) -->
+          <div
+            id="macros-display"
+            style="
+              display: none;
+              margin-top: 10px;
+              background: #f0f4f0;
+              padding: 10px;
+              border-radius: 8px;
+              font-size: 0.9rem;
+            "
+          ></div>
+
+          <div id="smart-tip" class="smart-tip" style="display: none">
+            Выберите блюда, чтобы получить совет по балансу.
+          </div>
         </div>
+      </div>
 
-        <!-- БЛОК PRO -->
-        <div class="pro-section">
-            <div class="pro-header">
-                <h3>📊 Ваша статистика за неделю</h3><span class="pro-badge">PRO</span>
+      <!-- МОДАЛЬНОЕ ОКНО: ВАШ ВЫБОР И РЕКОМЕНДАЦИИ -->
+      <div class="modal-overlay" id="selection-modal" style="display: none">
+        <div class="modal-card">
+          <button class="modal-close" id="close-selection-modal">×</button>
+          <h2>Ваш выбор и рекомендации</h2>
+
+          <ul id="selection-list" class="selection-list"></ul>
+
+          <button id="save-profile-btn" class="btn-save-profile" type="button">
+            💾 Сохранить выбор
+          </button>
+
+          <div class="bridge-advice-block">
+            <h4>Рекомендации</h4>
+            <div class="advice-table-header">
+              <span>Анализ</span>
+              <span class="advice-arrow">→</span>
+              <span>Как сбалансировать</span>
             </div>
-            <p>Соберите «Радугу за неделю» — отслеживайте, сколько цветов вы съели.</p>
-            <div class="pro-locked" id="pro-lock">
-                <div class="lock-icon">🔒</div>
-                <p>История и рекомендации доступны в PRO-версии</p>
-                <button class="btn-buy" onclick="App.buyPro()">Оформить за 199 ₽/мес</button>
+            <div id="bridge-advice-list" class="advice-grid"></div>
+            <div class="modal-actions">
+              <a
+                href="#"
+                onclick="
+                  document.getElementById('selection-modal').style.display =
+                    'none';
+                  return false;
+                "
+                class="btn-return-link"
+              >
+                ← Вернуться
+              </a>
+              <a
+                href="../../../raznotsvetnaya-tarelka/index.html"
+                class="btn-buy modal-tarelka-link"
+              >
+                Разноцветная тарелка →
+              </a>
             </div>
-            <div class="pro-content" id="pro-content" style="display: none;">
-                <div class="week-tracker" id="week-tracker"></div>
-                <div class="home-advice" id="home-advice"></div>
-            </div>
+          </div>
         </div>
+      </div>
+
+      <!-- БЛОК PRO -->
+      <div class="pro-section">
+        <div class="pro-header">
+          <h3>📊 Ваша статистика за неделю</h3>
+          <span class="pro-badge">PRO</span>
+        </div>
+        <p>
+          Соберите «Радугу за неделю» — отслеживайте, сколько цветов вы съели.
+        </p>
+        <div class="pro-locked" id="pro-lock">
+          <div class="lock-icon">🔒</div>
+          <p>История и рекомендации доступны в PRO-версии</p>
+          <button class="btn-buy" onclick="App.buyPro()">
+            Оформить за 199 ₽/мес
+          </button>
+        </div>
+        <div class="pro-content" id="pro-content" style="display: none">
+          <div class="week-tracker" id="week-tracker"></div>
+          <div class="home-advice" id="home-advice"></div>
+        </div>
+      </div>
     </div>
 
     <!-- МОДАЛЬНОЕ ОКНО: ДЕТАЛИ БЛЮДА -->
-    <div class="modal-overlay" id="dish-modal" style="display: none;">
-        <div class="modal-card">
-            <button class="modal-close" id="close-dish-modal">×</button>
-            <h2 id="modal-dish-name">Название блюда</h2>
-            <div class="modal-dish-meta" id="modal-dish-meta"></div>
-            <div class="modal-section" id="modal-clean-label-section">
-                <h3>Состав и чистота</h3>
-                <div id="modal-clean-label"></div>
-            </div>
-            <div class="modal-section" id="modal-composition-section">
-                <h3>Ингредиенты</h3>
-                <p id="modal-dish-composition"></p>
-            </div>
-            <div class="modal-section" id="modal-allergens-section">
-                <h3>Аллергены</h3>
-                <div id="modal-dish-allergens" class="tags-container"></div>
-            </div>
-            <div class="modal-section" id="modal-additives-section">
-                <h3>Пищевые добавки (Е-шки)</h3>
-                <div id="modal-dish-additives" class="tags-container"></div>
-            </div>
+    <div class="modal-overlay" id="dish-modal" style="display: none">
+      <div class="modal-card">
+        <button class="modal-close" id="close-dish-modal">×</button>
+        <h2 id="modal-dish-name">Название блюда</h2>
+        <div class="modal-dish-meta" id="modal-dish-meta"></div>
+        <div class="modal-section" id="modal-clean-label-section">
+          <h3>Состав и чистота</h3>
+          <div id="modal-clean-label"></div>
         </div>
+        <div class="modal-section" id="modal-composition-section">
+          <h3>Ингредиенты</h3>
+          <p id="modal-dish-composition"></p>
+        </div>
+        <div class="modal-section" id="modal-allergens-section">
+          <h3>Аллергены</h3>
+          <div id="modal-dish-allergens" class="tags-container"></div>
+        </div>
+        <div class="modal-section" id="modal-additives-section">
+          <h3>Пищевые добавки (Е-шки)</h3>
+          <div id="modal-dish-additives" class="tags-container"></div>
+        </div>
+      </div>
     </div>
 
     <!-- ПОДВАЛ -->
     <div class="footer-history-warning">
-        ℹ️ История заказов не сохранится при заходе с другого устройства.
+      ℹ️
+      <!-- ПОДВАЛ -->
+      <div class="footer-history-warning">
+        ℹ️ Историю заказов можно сохранить и зайти на сайт с другого устройства
+        по сохранённой ссылке.
+      </div>
     </div>
 
     <div
-        style="text-align: center; margin-top: 10px; margin-bottom: 10px; font-size: 0.75rem; color: #888; padding: 0 20px;">
-        Даны общие рекомендации для здоровых взрослых с усреднёнными энерготратами 2300 ккал. При некоторых заболеваниях
-        и диетах будут отдельные рекомендации и обязательно посоветуйтесь с врачом.
+      style="
+        text-align: center;
+        margin-top: 10px;
+        margin-bottom: 10px;
+        font-size: 0.75rem;
+        color: #888;
+        padding: 0 20px;
+      "
+    >
+      Даны общие рекомендации для здоровых взрослых с усреднёнными энерготратами
+      2300 ккал. При некоторых заболеваниях и диетах будут отдельные
+      рекомендации и обязательно посоветуйтесь с врачом.
     </div>
 
     <div class="brand-disclaimer">
-        Проект является независимым информационным сервисом и не аффилирован с упомянутыми брендами. Все названия блюд и
-        товарные знаки принадлежат их правообладателям.
+      Проект является независимым информационным сервисом и не аффилирован с
+      упомянутыми брендами. Все названия блюд и товарные знаки принадлежат их
+      правообладателям.
     </div>
 
     <!-- Уведомление о копировании -->
-    <div id="toast-message" class="toast">Выбор сохранён! Ссылка скопирована.</div>
+    <div id="toast-message" class="toast">
+      Выбор сохранён! Ссылка скопирована для доступа к заказам с других
+      устройств.
+    </div>
 
     <!-- ПОДКЛЮЧАЕМ СКРИПТЫ -->
     <script src="../../../raznotsvetnaya-tarelka/data/plateStrategies.js"></script>
     <script src="../../../raznotsvetnaya-tarelka/data/products-db.js"></script>
     <script src="../../../raznotsvetnaya-tarelka/data/menu-details.js"></script>
     <script src="vkusno.js"></script>
-</body>
-
+  </body>
 </html>

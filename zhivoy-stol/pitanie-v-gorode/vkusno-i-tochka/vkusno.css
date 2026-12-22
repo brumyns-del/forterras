@@ -1572,3 +1572,38 @@ details[open] .menu-group-title::after {
   color: #888;
   padding: 0 20px;
 }
+/* Ссылки в модальном окне: Вернуться + Разноцветная тарелка */
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.btn-return-link {
+  flex: 1;
+  min-width: 130px;
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  padding: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1.5px solid #4a7c59;
+  color: #4a7c59;
+  background: #fff;
+  transition: 0.2s;
+  box-sizing: border-box;
+}
+
+.btn-return-link:hover {
+  background: #4a7c59;
+  color: #fff;
+}
+
+.modal-tarelka-link {
+  flex: 1;
+  min-width: 160px;
+  margin-top: 0 !important;
+}

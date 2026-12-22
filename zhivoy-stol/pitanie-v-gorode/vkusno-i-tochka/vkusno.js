@@ -68,6 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
     n.carbMax = Math.round(n.carbs * 1.25);
   }
   applyThresholds(DEFAULT_NORMS);
+  applyThresholds(NORMS);
   if (HAS_INDIVIDUAL) applyThresholds(NORMS);
 
   const vkusnoMenu = App.DB.Places.vkusno.menu;
@@ -630,10 +631,26 @@ document.addEventListener("DOMContentLoaded", () => {
         const goalLabel = GOAL_LABELS[INDIVIDUAL_META.goal] || "—";
         indBox.style.display = "block";
         indBox.innerHTML = `
-                    <div class="bju-ind-title">Ваша индивидуальная норма <a href="bju-calc.html" class="bju-link">(Изменить)</a>:</div>
+                    <div class="bju-ind-title">
+                        Ваша индивидуальная норма
+                        <a href="bju-calc.html" class="bju-link">(Изменить)</a> ·
+                        <a href="#" id="reset-individual-norms" class="bju-link">Сбросить к средним</a>
+                    </div>
                     <div>Цель: <b>${goalLabel}</b> • ИМТ: <b>${INDIVIDUAL_META.bmi ?? "—"}</b> (${INDIVIDUAL_META.bmiText || "—"})</div>
                     <div>Калорийность: <b>${NORMS.kcal} ккал</b> • БЖУ: <b>${NORMS.prot} / ${NORMS.fat} / ${NORMS.carbs} г</b></div>
                 `;
+        const resetLink = document.getElementById("reset-individual-norms");
+        if (resetLink) {
+          resetLink.addEventListener("click", (e) => {
+            e.preventDefault();
+            localStorage.removeItem("vkusno_individual_norms");
+            HAS_INDIVIDUAL = false;
+            INDIVIDUAL_META = null;
+            NORMS = { ...DEFAULT_NORMS };
+            applyThresholds(NORMS);
+            updateTray();
+          });
+        }
       } else {
         indBox.style.display = "none";
         indBox.innerHTML = "";
@@ -956,8 +973,8 @@ document.addEventListener("DOMContentLoaded", () => {
         .then(() => {
           showToast(
             saveCount > 3
-              ? `Выбор сохранён (${saveCount} раз) — добавлен в «Частые заказы». Ссылка скопирована.`
-              : "Выбор сохранён! Ссылка скопирована.",
+              ? `Выбор сохранён (${saveCount} раз) — добавлен в «Частые заказы». Ссылка скопирована для доступа к заказам с других устройств.`
+              : "Выбор сохранён! Ссылка скопирована для доступа к заказам с других устройств.",
           );
         })
         .catch(() => {
